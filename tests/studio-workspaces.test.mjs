@@ -3,14 +3,15 @@ import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { createStudioHandler } from '../lib/video-studio/handler.js';
 import { createMemoryStore } from '../packages/satcom-gemini/index.js';
-import { createPublishMemoryStore, scopeStoreToWorkspace } from '../lib/video-studio/publish/store.js';
+import { createPublishMemoryStore, createPublishStore, scopeStoreToWorkspace } from '../lib/video-studio/publish/store.js';
+import { evaluateGate } from '../lib/video-studio/publish/gate.js';
 import { createYoutubeCallbackHandler } from '../lib/video-studio/publish/oauth-callback.js';
 import { signOauthState, verifyOauthState, oauthStateWorkspace, saveTokens, loadTokens } from '../lib/video-studio/publish/youtube.js';
 import { issueSession } from '../lib/video-studio/auth.js';
 import { workspaceForPublicId, assertAssetInWorkspace, workspaceSearchClause, DEFAULT_WORKSPACE } from '../lib/video-studio/workspaces.js';
 import { draftWorkspace } from '../lib/video-studio/drafts.js';
 import { normalizeSuggestions, suggestPrompt, filenameHint } from '../lib/video-studio/suggest.js';
-import { fetchPage, parsePublicUrl, isPrivateAddress, extractPage } from '../lib/video-studio/url-fetch.js';
+import { fetchPage, parsePublicUrl, isPrivateAddress, extractPage, guardedLookup } from '../lib/video-studio/url-fetch.js';
 import { videoHookStatus } from '../lib/video-studio/video-hook.js';
 
 const PASSWORD = 'correct horse battery staple';
@@ -49,7 +50,7 @@ function recorder(extra = async () => null) {
   return { calls, fetchImpl };
 }
 function makeHandler(env, fetchImpl, extra = {}) {
-  return createStudioHandler({ getEnv: () => env, fetchImpl, clock: () => NOW, store: createMemoryStore(), publishStore: createPublishMemoryStore(), sleep: async () => {}, lookup: publicLookup, ...extra });
+  return createStudioHandler({ getEnv: () => env, fetchImpl, pageFetch: fetchImpl, clock: () => NOW, store: createMemoryStore(), publishStore: createPublishMemoryStore(), sleep: async () => {}, lookup: publicLookup, ...extra });
 }
 
 // ---------- workspaces ----------
@@ -250,6 +251,81 @@ test('URL fetching refuses private hosts, odd ports, credentials, bad redirects 
   await assert.rejects(() => fetchPage('https://example.com/a.pdf', { fetchImpl: pdf, lookup: publicLookup }), e => e.status === 415);
 });
 
+test('IPv6 literals cannot smuggle private IPv4 targets past the address check', async () => {
+  const blocked = [
+    '::ffff:7f00:1', '::ffff:127.0.0.1', '::ffff:a9fe:a9fe', '::ffff:169.254.169.254', '::ffff:10.0.0.1', '0:0:0:0:0:ffff:7f00:1', // IPv4-mapped
+    '::7f00:1', '::127.0.0.1', '::a9fe:a9fe',                                                                                       // IPv4-compatible
+    '64:ff9b::7f00:1', '64:ff9b::127.0.0.1', '64:ff9b::a9fe:a9fe', '64:ff9b:1::1',                                                   // NAT64
+    '2002:7f00:1::', '2002:a9fe:a9fe::1', '2002:0a00:0001::', '2002:c0a8:1::',                                                       // 6to4
+    'fec0::1', 'fec0:0:0:1::5', 'fd00::1', 'fc00::1', 'fe80::1', 'fe80::1%eth0', 'ff02::1', '::1', '::', '2001::1', '2001:db8::1', '100::1',
+    '0.0.0.0', '127.0.0.1', '169.254.169.254', '100.64.0.1', '224.0.0.1', '255.255.255.255', '198.18.0.1', '192.0.2.1', '203.0.113.7',
+  ];
+  for (const ip of blocked) assert.equal(isPrivateAddress(ip), true, ip);
+  for (const ip of ['93.184.216.34', '8.8.8.8', '2606:4700:4700::1111', '2001:4860:4860::8888', '::ffff:8.8.8.8', '64:ff9b::808:808', '2002:808:808::1']) {
+    assert.equal(isPrivateAddress(ip), false, ip);
+  }
+  // Through the real URL parser: WHATWG rewrites dotted/bracketed forms before our check runs.
+  const urls = ['http://[::ffff:127.0.0.1]/', 'http://[::ffff:169.254.169.254]/latest/meta-data', 'http://[::7f00:1]/', 'http://[64:ff9b::7f00:1]/',
+    'http://[2002:7f00:1::]/', 'http://[fec0::1]/', 'https://[::ffff:7f00:1]/', 'http://[::ffff:a00:1]/', 'http://2130706433/', 'http://0x7f.1/', 'http://127.1/'];
+  for (const bad of urls) {
+    await assert.rejects(() => fetchPage(bad, { fetchImpl: async () => { throw new Error('must not fetch'); }, lookup: publicLookup }), e => e.status === 400, bad);
+  }
+});
+
+test('DNS rebinding: the address is re-validated at connect time, not only before the request', async () => {
+  // guardedLookup is what undici calls when it dials: a host that answered "public" earlier must still be refused.
+  let answers = [[{ address: '93.184.216.34', family: 4 }], [{ address: '127.0.0.1', family: 4 }], [{ address: '::ffff:7f00:1', family: 6 }],
+    [{ address: '93.184.216.34', family: 4 }, { address: '10.0.0.5', family: 4 }]];
+  const lookup = guardedLookup(async () => answers.shift());
+  const dial = (opts = {}) => new Promise(resolve => lookup('rebind.example', opts, (err, ...rest) => resolve({ err, rest })));
+  const first = await dial({ all: true });
+  assert.equal(first.err, null);
+  assert.deepEqual(first.rest[0], [{ address: '93.184.216.34', family: 4 }]);
+  for (let i = 0; i < 3; i++) assert.equal((await dial({ all: true })).err?.code, 'EPRIVATEADDR', `answer ${i + 2} blocked`);
+  assert.deepEqual(await new Promise(r => guardedLookup(async () => [{ address: '93.184.216.34', family: 4 }])('x.example', {}, (e, a, f) => r([e, a, f]))), [null, '93.184.216.34', 4]);
+
+  // End to end through the real undici dispatcher (no fetchImpl): pre-check sees a public IP, the
+  // connect-time lookup sees 127.0.0.1, so the request never leaves the process.
+  const seen = [];
+  const rebinding = async () => { seen.push(seen.length); return seen.length === 1 ? [{ address: '93.184.216.34', family: 4 }] : [{ address: '127.0.0.1', family: 4 }]; };
+  await assert.rejects(() => fetchPage('http://rebind.example/', { lookup: rebinding, timeoutMs: 3000 }), e => e.status === 502 && /Could not fetch/.test(e.message));
+  assert.equal(seen.length, 2, 'looked up once for the early check and once at connect time');
+  // Every redirect hop is checked the same way: hop two flips to a private answer at connect time.
+  const hops = [];
+  const hopLookup = async host => { hops.push(host); return [{ address: host === 'two.example' ? '10.1.1.1' : '93.184.216.34', family: 4 }]; };
+  const redirect = async () => new Response('', { status: 302, headers: { location: 'http://two.example/' } });
+  await assert.rejects(() => fetchPage('http://one.example/', { fetchImpl: redirect, lookup: hopLookup }), e => e.status === 400 && /private address/.test(e.message));
+  assert.deepEqual(hops, ['one.example', 'two.example']);
+});
+
+test('an overall deadline stops the page fetch across redirect hops', async () => {
+  const slow = (url, { signal }) => new Promise((_, reject) => signal.addEventListener('abort', () => reject(new Error('aborted')), { once: true }));
+  const started = Date.now();
+  await assert.rejects(() => fetchPage('https://example.com/', { fetchImpl: slow, lookup: publicLookup, timeoutMs: 10000, signal: AbortSignal.timeout(50) }), e => e.status === 504);
+  assert.ok(Date.now() - started < 2000, 'returned at the overall deadline, not the per-hop timeout');
+  // Redirect hops spend the shared budget: after the deadline passes no further hop starts.
+  const controller = new AbortController();
+  let calls = 0;
+  const hopping = async () => { calls++; controller.abort(); return new Response('', { status: 302, headers: { location: 'https://example.com/next' } }); };
+  await assert.rejects(() => fetchPage('https://example.com/', { fetchImpl: hopping, lookup: publicLookup, signal: controller.signal }), e => e.status === 504);
+  assert.equal(calls, 1);
+});
+
+test('the URL desk gives page fetch and Gemini one shared deadline', async () => {
+  const seen = [];
+  const { fetchImpl } = deskFetch([]);
+  const wrapped = async (url, options = {}) => { seen.push({ url: String(url), signal: options.signal }); return fetchImpl(url, options); };
+  const env = { VIDEO_STUDIO_PASSWORD: PASSWORD, ...CLOUD, ...YT, GEMINI_KEY_COPY: COPY_KEY, GEMINI_KEY_VIDEO: VIDEO_KEY };
+  const handler = makeHandler(env, wrapped);
+  const cookie = await login(handler, '203.0.113.140');
+  const res = await call(handler, { cookie, body: { op: 'url-desk-draft', url: 'https://example.com/listing' } });
+  assert.equal(res.statusCode, 200, res.body);
+  const gemini = seen.find(c => c.url.includes('generativelanguage'));
+  assert.ok(gemini.signal instanceof AbortSignal, 'Gemini call carries the shared deadline');
+  const page = seen.find(c => c.url === 'https://example.com/listing');
+  assert.ok(page.signal instanceof AbortSignal);
+});
+
 test('page extraction keeps readable text and drops scripts, styles and chrome', async () => {
   const html = '<html><head><title>Open House &amp; BBQ</title><meta property="og:description" content="Saturday 1-4pm"><style>.x{}</style></head><body><nav>menu</nav><script>alert(1)</script><h1>123 Main St</h1><p>Three beds, <b>two baths</b>.</p><footer>f</footer></body></html>';
   const page = extractPage(html);
@@ -336,9 +412,92 @@ test('workspace migration is additive, ships a rollback, and does not touch the 
   assert.doesNotMatch(sql, /\bdrop\b|\btruncate\b|\bdelete\b|rename|alter column/i, 'up migration is additive');
   assert.match(sql, /add column if not exists workspace_id/i);
   assert.match(sql, /where id = 'studio'/);
-  assert.match(sql, /starts_with\(asset_public_id, 'satcom\/paul-hill\/'\)/);
-  assert.match(sql, /youtube_video_id is null/, 'already-uploaded Paul Hill jobs stay with the channel that holds the video');
+  assert.match(sql, /starts_with\(j\.asset_public_id, 'satcom\/paul-hill\/'\)/);
+  assert.match(sql, /not exists \([\s\S]*uploaded\.asset_public_id = j\.asset_public_id[\s\S]*uploaded\.youtube_video_id is not null/,
+    'backfill is per clip: if any job of a clip holds a youtube_video_id, all its jobs stay with the channel that holds the video');
+  assert.match(sql, /update public\.video_publish_reviews r[\s\S]*not exists/, 'reviews follow the same per-clip rule');
   const down = readFileSync(new URL(`../supabase/rollbacks/${file.replace('.sql', '.down.sql')}`, import.meta.url), 'utf8');
   assert.match(down, /drop column if exists workspace_id/i);
   assert.equal(readdirSync(dir).some(f => f.includes('down')), false, 'rollback is not in the auto-applied folder');
+});
+
+// ---------- store: missing workspace_id column ----------
+
+const SB_ENV = { SUPABASE_URL: 'https://sb.example', SUPABASE_SECRET_KEY: 'sb-secret-key-value' };
+// Supabase stand-in for a project where the workspace migration is not applied (or was rolled back):
+// any write that includes workspace_id is a PostgREST 400 PGRST204, everything else works.
+function oldSchemaSupabase() {
+  const calls = [];
+  const fetchImpl = async (url, options = {}) => {
+    const body = options.body ? JSON.parse(options.body) : null;
+    calls.push({ method: options.method, url: String(url), body });
+    if (body && 'workspace_id' in body) {
+      const table = String(url).split('/rest/v1/')[1].split('?')[0];
+      return new Response(JSON.stringify({ code: 'PGRST204', message: `Could not find the 'workspace_id' column of '${table}' in the schema cache` }), { status: 400 });
+    }
+    return new Response(options.method === 'GET' ? '[]' : JSON.stringify(body ? [body] : []), { status: options.method === 'GET' ? 200 : 201 });
+  };
+  return { calls, fetchImpl };
+}
+const jobFor = (workspace, key) => ({ idempotency_key: key, asset_public_id: `satcom/${workspace}/x`, version: 'v1', target: 'youtube', status: 'queued', ...(workspace === 'paul-hill' ? { workspace_id: 'paul-hill' } : {}) });
+
+test('old schema: client-workspace writes are refused clearly and the store does not fall back to memory', async () => {
+  const { calls, fetchImpl } = oldSchemaSupabase();
+  const store = createPublishStore(SB_ENV, fetchImpl);
+  const refusal = e => e.status === 409 && e.code === 'workspace_migration_required' && /migration has not been applied/.test(e.message) && e.expose === true;
+  await assert.rejects(() => store.upsertJob(jobFor('paul-hill', 'k1')), refusal);
+  await assert.rejects(() => store.setYoutubeToken({ encrypted_payload: 'enc' }, 'paul-hill'), refusal);
+  await assert.rejects(() => store.saveReview({ asset_public_id: 'satcom/paul-hill/x', version: 'v1', workspace_id: 'paul-hill', review: {}, consent: {} }), refusal);
+  assert.equal(store.degraded, null, 'not degraded to memory');
+  assert.equal(store.kind, 'supabase');
+  // My properties keeps writing to Supabase on the old schema, and nothing client-side leaked into memory.
+  const before = calls.length;
+  const saved = await store.upsertJob(jobFor('my-properties', 'k2'));
+  assert.equal(saved.idempotency_key, 'k2');
+  await store.setYoutubeToken({ encrypted_payload: 'enc' });
+  await store.saveReview({ asset_public_id: 'satcom/generated/x', version: 'v1', review: {}, consent: {} });
+  assert.equal(calls.length - before, 3, 'all three My properties writes went to Supabase');
+  assert.ok(calls.slice(before).every(c => !('workspace_id' in c.body)));
+  assert.equal(store.degraded, null);
+  assert.equal(store.kind, 'supabase');
+});
+
+test('old schema: refusal is scoped to workspace_id and other failures still degrade as before', async () => {
+  // A 400 about a different column is NOT mistaken for the missing workspace migration.
+  const other = createPublishStore(SB_ENV, async () => new Response(JSON.stringify({ code: 'PGRST204', message: "Could not find the 'nope' column of 'video_publish_jobs' in the schema cache" }), { status: 400 }));
+  await other.upsertJob(jobFor('paul-hill', 'k3'));
+  assert.equal(other.degraded, 'store_unavailable');
+  // A genuinely missing table still reports migrations_not_applied and degrades.
+  const missingTable = createPublishStore(SB_ENV, async () => new Response('{}', { status: 404 }));
+  await missingTable.upsertJob(jobFor('my-properties', 'k4'));
+  assert.equal(missingTable.degraded, 'migrations_not_applied');
+});
+
+test('old schema: connecting a client workspace is refused, My properties still connects', async () => {
+  const { fetchImpl } = oldSchemaSupabase();
+  const env = { ...SB_ENV, ...YT, VIDEO_STUDIO_PASSWORD: PASSWORD, ...CLOUD };
+  const publishStore = createPublishStore(env, fetchImpl);
+  const tokens = { refresh_token: '1//r', access_token: 'ya29', expiry_ms: NOW + 3_600_000 };
+  await assert.rejects(() => saveTokens(env, scopeStoreToWorkspace(publishStore, 'paul-hill'), tokens), e => e.status === 409);
+  await saveTokens(env, scopeStoreToWorkspace(publishStore, 'my-properties'), tokens);
+  assert.equal(publishStore.degraded, null);
+});
+
+// ---------- YouTube privacy is never public from the Studio ----------
+
+test('server refuses public YouTube privacy; only unlisted or private are accepted', async () => {
+  const gateInput = { title: 'T', description: 'D', tags: ['a'], credit_name: 'P', shoot_date: '2026-10-01', review: { title: true, description: true, captions: true, tags: true }, consent: { people: true, music: true, paul_hill: true } };
+  const pub = evaluateGate({ ...gateInput, youtube_privacy: 'public' });
+  assert.equal(pub.ok, false);
+  assert.match(pub.issues.join(' '), /Public publishing is not available/);
+  for (const p of ['unlisted', 'private', undefined]) assert.equal(evaluateGate({ ...gateInput, youtube_privacy: p }).ok, true, String(p));
+  const { calls, fetchImpl } = recorder();
+  const handler = makeHandler({ VIDEO_STUDIO_PASSWORD: PASSWORD, ...CLOUD, ...YT }, fetchImpl);
+  const cookie = await login(handler, '203.0.113.150');
+  const evaluated = await call(handler, { cookie, body: { op: 'publish-evaluate', ...gateInput, youtube_privacy: 'public' } });
+  assert.equal(evaluated.json.ok, false);
+  const approve = await call(handler, { cookie, body: { op: 'publish-approve', source: { public_id: 'satcom/generated/x', type: 'private', duration: 10 }, ...gateInput, youtube_privacy: 'public' } });
+  assert.notEqual(approve.statusCode, 200);
+  assert.equal(calls.length, 0, 'nothing was uploaded');
+  assert.doesNotMatch(readFileSync(new URL('../video/studio.html', import.meta.url), 'utf8'), /<option value="public"/);
 });

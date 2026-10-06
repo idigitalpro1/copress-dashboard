@@ -41,7 +41,14 @@ export async function geminiFetch({
     if (retryable(response.status) && attempt < maxRetries) {
       attempt += 1;
       const wait = backoffSeconds(registry, workload, attempt, response.headers.get('retry-after'));
-      await sleep(wait * 1000);
+      // Never back off past the caller's deadline: give up as soon as it fires.
+      let onAbort;
+      const aborted = signal ? new Promise((_, reject) => {
+        onAbort = () => reject(providerError('Gemini', 0, env, 'deadline reached'));
+        if (signal.aborted) onAbort(); else signal.addEventListener('abort', onAbort, { once: true });
+      }) : null;
+      try { await (aborted ? Promise.race([sleep(wait * 1000), aborted]) : sleep(wait * 1000)); }
+      finally { if (onAbort) signal.removeEventListener('abort', onAbort); }
       continue;
     }
     throw providerError('Gemini', response.status, env, redact(text, env).slice(0, 4000));

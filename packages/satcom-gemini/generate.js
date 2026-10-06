@@ -24,7 +24,7 @@ function isNoPhi(registry, workload) {
   return workload === 'health' || Boolean(registry.workloads[workload]?.noPhi);
 }
 
-export async function generateContent(client, { workload, parts, model, generationConfig, timeoutMs = 55000 }) {
+export async function generateContent(client, { workload, parts, model, generationConfig, timeoutMs = 55000, signal }) {
   const { env, registry, fetchImpl, store, sleep, clock } = client;
   if (workload === 'video' || registry.workloads[workload]?.api === 'interactions') {
     throw new WorkloadNotServedError(
@@ -43,7 +43,7 @@ export async function generateContent(client, { workload, parts, model, generati
     const response = await geminiFetch({
       fetchImpl, env, registry, workload, key, method: 'POST', url,
       body: { contents: [{ role: 'user', parts }], generationConfig },
-      timeoutMs, sleep,
+      timeoutMs, sleep, signal,
     });
     data = await response.json();
     await recordSuccess(store, workload, clock());
