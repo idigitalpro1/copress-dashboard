@@ -18,6 +18,13 @@
   </section>
   <section id="gate" class="card" aria-live="polite">
     <p id="boot-status">Checking this link…</p>
+    <form id="submit-login" hidden>
+      <p class="muted">Sign in with the video-submit account Patrick issued. Clips stay private until he reviews them.</p>
+      <label>Username<input id="submit-user" type="text" autocomplete="username" required></label>
+      <label>Password<input id="submit-password" type="password" autocomplete="current-password" required minlength="8"></label>
+      <button class="button" type="submit">Continue</button>
+      <p id="submit-login-error" class="error" role="alert"></p>
+    </form>
   </section>
   <section id="form" class="card" hidden>
     <h1>Send a clip to Patrick</h1>

@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { createCreatorUploadHandler } from '../lib/creator-upload/handler.js';
-import { parseCreatorTokens, matchEnvToken, hashToken, incomingPublicId, generateToken } from '../lib/creator-upload/tokens.js';
+import { parseCreatorTokens, matchEnvToken, matchSubmitBasic, hashToken, incomingPublicId, generateToken } from '../lib/creator-upload/tokens.js';
 import { isAllowedVideo, MAX_FILE_BYTES } from '../lib/creator-upload/limits.js';
 import { incomingFolder, isIncomingPublicId } from '../lib/video-studio/incoming.js';
 import { apiSignature } from '../lib/video-studio/cloudinary.js';
@@ -23,11 +23,11 @@ function handlerWith(env, fetchImpl = async () => { throw new Error('unexpected 
   return createCreatorUploadHandler({ getEnv: () => env, fetchImpl, clock: () => NOW, sleep: async () => {} });
 }
 
-async function call(handler, { method = 'POST', body, header = true, ip = '203.0.113.20' } = {}) {
+async function call(handler, { method = 'POST', body, header = true, ip = '203.0.113.20', authorization } = {}) {
   const res = response();
   await handler({
     method, url: '/api/creator-upload', body,
-    headers: { ...(header ? { 'x-creator-upload': '1' } : {}), 'x-forwarded-for': ip },
+    headers: { ...(header ? { 'x-creator-upload': '1' } : {}), 'x-forwarded-for': ip, ...(authorization ? { authorization } : {}) },
   }, res);
   return res;
 }
@@ -89,6 +89,19 @@ test('a valid token returns only the creator label', async () => {
   assert.equal(res.statusCode, 200, res.body);
   assert.deepEqual(res.json, { ok: true, creator: 'Paul Hill' });
   assert.doesNotMatch(res.body, new RegExp(TOKEN));
+});
+
+test('SATCOM_VIDEO_SUBMIT basic auth maps to Paul Hill without a URL token', async () => {
+  const env = { SATCOM_VIDEO_SUBMIT_USER: 'paul', SATCOM_VIDEO_SUBMIT_PASSWORD: 'submit-pass-word', ...CLOUD };
+  assert.equal(matchSubmitBasic(env, 'Basic ' + Buffer.from('paul:submit-pass-word').toString('base64')).slug, 'paul-hill');
+  assert.equal(matchSubmitBasic(env, 'Basic ' + Buffer.from('paul:wrong-password').toString('base64')), null);
+  const handler = handlerWith(env);
+  const res = await call(handler, {
+    body: { op: 'session' },
+    authorization: 'Basic ' + Buffer.from('paul:submit-pass-word').toString('base64'),
+  });
+  assert.equal(res.statusCode, 200, res.body);
+  assert.deepEqual(res.json, { ok: true, creator: 'Paul Hill' });
 });
 
 test('sign locks folder, private type, draft tags and context; bytes never go through the function', async () => {
@@ -186,13 +199,15 @@ test('studio lists incoming creator uploads and can open them as private drafts'
 
 test('rewrites add the token path without changing redirects', () => {
   const vercel = JSON.parse(readFileSync(new URL('../vercel.json', import.meta.url), 'utf8'));
+  const nextCfg = readFileSync(new URL('../next.config.mjs', import.meta.url), 'utf8');
   assert.deepEqual(vercel.redirects.map(r => [r.source, r.destination]), [
-    ['/data/video-feed.json', '/api/videos'],
     ['/', '/subscribe-villager/'],
   ]);
-  assert.ok(vercel.rewrites.some(r => r.source === '/video/upload/:token' && r.destination === '/video/creator-upload'));
-  assert.ok(vercel.rewrites.some(r => r.source === '/video/upload' && r.destination === '/video/creator-upload'));
-  assert.ok(vercel.rewrites.some(r => r.source === '/video/studio' && r.destination === '/video/studio.html'));
+  assert.equal(vercel.redirects[0].has[0].value, 'subscribe.thevillager.today');
+  assert.match(nextCfg, /\/video\/upload\/:token/);
+  assert.match(nextCfg, /\/video\/creator-upload\.html/);
+  assert.match(nextCfg, /\/video\/studio\.html/);
+  assert.match(nextCfg, /\/data\/video-feed\.json/);
   const html = readFileSync(new URL('../video/creator-upload.html', import.meta.url), 'utf8');
   assert.match(html, /Received — Patrick will review/);
   assert.match(html, /noindex/);

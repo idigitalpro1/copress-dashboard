@@ -1,13 +1,12 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { needsGate, isEmailAllowed, getAllowedEmails, safeRedirectPath, denialResponse, checkRequest, isClerkConfigured } from '../lib/clerk-gate.js';
-import { config } from '../middleware.js';
+import { needsGate, isEmailAllowed, getAllowedEmails, safeRedirectPath, denialResponse, checkRequest, isClerkConfigured, MIDDLEWARE_MATCHER } from '../lib/clerk-gate.js';
 
 test('operator pages are gated; public surfaces are not', () => {
-  for (const p of ['/', '/index.html', '/apistore', '/apikeys', '/csv-manager', '/linear', '/newsletter', '/briefing', '/video/studio', '/api/whoami']) {
+  for (const p of ['/', '/index.html', '/apistore', '/apikeys', '/csv-manager', '/linear', '/newsletter', '/briefing', '/video/studio', '/api/whoami', '/codex', '/kanban', '/docs', '/network', '/learn', '/video', '/api/development-board', '/api/studio']) {
     assert.equal(needsGate('satcom.conews.press', p), true, p);
   }
-  for (const p of ['/mcp', '/api/mcp', '/api/health', '/codex', '/kanban', '/api/development-board', '/api/videos', '/video', '/video/upload/abc', '/api/creator-upload', '/api/studio/youtube-callback', '/subscribe-villager/', '/sign-in', '/api/auth-config']) {
+  for (const p of ['/mcp', '/api/mcp', '/api/health', '/api/videos', '/video/embed', '/video/upload/abc', '/api/creator-upload', '/api/studio/youtube-callback', '/subscribe-villager/', '/sign-in', '/api/auth-config', '/video/submit']) {
     assert.equal(needsGate('satcom.conews.press', p), false, p);
   }
 });
@@ -16,8 +15,9 @@ test('subscribe.thevillager.today is never gated (LOCK-003)', () => {
   assert.equal(needsGate('subscribe.thevillager.today', '/'), false);
 });
 
-test('middleware matcher covers every gated path', () => {
-  for (const p of ['/', '/apistore', '/video/studio', '/api/whoami']) assert.ok(config.matcher.includes(p), p);
+test('middleware matcher is a Next.js catch-all excluding static assets', () => {
+  assert.ok(Array.isArray(MIDDLEWARE_MATCHER) && MIDDLEWARE_MATCHER.length >= 1);
+  assert.match(MIDDLEWARE_MATCHER[0], /_next/);
 });
 
 test('allowlist: verified match only, case-insensitive, empty denies', () => {
