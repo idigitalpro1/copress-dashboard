@@ -8,7 +8,7 @@ SATCOM is the private operator console for the CoNews network (Black Hawk, Centr
 
 Campaign kits in this repo (including Hall of Fame) are static collateral, not SATCOM. Do not treat them as the operations app.
 
-Locked decisions YAML: `idigitalpro1/codex` `LOCKED_DECISIONS.yaml` **version 1**, git SHA `9148ef10a7d416fe6812519d9be1b4d65f62c87f` (file blob `62d4c5c1c61667d9371e2b874cf960ebd23be212`). Patrick decided 2026-11-29 that private/internal sites like SATCOM live on Vercel behind Clerk. This PR does not change DNS, Stripe, QR, `/subscribe`, or any 5280menu Vercel project.
+Locked decisions YAML: `idigitalpro1/codex` `LOCKED_DECISIONS.yaml` **version 1**, git SHA `9148ef10a7d416fe6812519d9be1b4d65f62c87f` (file blob `62d4c5c1c61667d9371e2b874cf960ebd23be212`). Patrick decided 2026-11-29 that private/internal sites like SATCOM live on Vercel behind Clerk. This PR does not change DNS, Stripe, QR, or `/subscribe`. 5280menu projects stay paused; their custom domains are unchanged.
 
 ## Deploy to Vercel team 5280-team
 
@@ -21,6 +21,15 @@ Do **not** reuse or unpause the dead `5280menu` / `copress-dashboard` project (H
 5. Remaining Patrick GO (not done in this PR): add domain `satcom.conews.press` to the new project, then change DNS away from Hetzner `2.29.20.177` to the Vercel targets Vercel shows.
 
 Local: `npm ci && npm test && npm run build`.
+
+### CI
+
+SATCOM checks:
+
+- GitHub Actions **SATCOM / test-and-build** (`npm test` + `npm run build`)
+- **Vercel – satcom** on team 5280-team (preview)
+
+**Vercel – copress-dashboard** and **Vercel – copress-dashboard-x53b** are Git integrations on unpaid team 5280menu (`Account is blocked`). Those two projects stay paused; custom domains are unchanged; preview deploys are disabled. The SATCOM workflow overwrites those two GitHub commit statuses if the Vercel app still posts a failure.
 
 ### Required env vars
 
