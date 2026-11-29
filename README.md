@@ -29,7 +29,7 @@ SATCOM checks:
 - GitHub Actions **SATCOM / test-and-build** (`npm test` + `npm run build`)
 - **Vercel – satcom** on team 5280-team (preview)
 
-**Vercel – copress-dashboard** and **Vercel – copress-dashboard-x53b** are Git integrations on unpaid team 5280menu (`Account is blocked`). Those two projects stay paused; custom domains are unchanged; preview deploys are disabled. The SATCOM workflow overwrites those two GitHub commit statuses if the Vercel app still posts a failure.
+**Vercel – copress-dashboard**, **Vercel – copress-dashboard-x53b**, and **Vercel – ricks-conews-press** are Git integrations on unpaid team 5280menu (`Account is blocked`). Those projects stay paused; custom domains are unchanged; preview deploys are disabled. The SATCOM workflow overwrites those GitHub commit statuses if the Vercel app still posts a failure.
 
 ### Required env vars
 

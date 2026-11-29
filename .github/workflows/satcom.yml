@@ -21,11 +21,11 @@ jobs:
       - run: npm test
       - run: npm run build
 
-  # 5280menu/copress-dashboard and copress-dashboard-x53b are still Git-linked
-  # to this repo. That team is unpaid, so the Vercel GitHub app posts
-  # "Account is blocked" on every SHA. SATCOM CI is test-and-build plus
-  # Vercel – satcom on 5280-team. This job overwrites those two contexts if
-  # they fail. Preview deploys are also disabled on those two Vercel projects.
+  # 5280menu projects still Git-linked to this repo. That team is unpaid, so
+  # the Vercel GitHub app posts "Account is blocked" on every SHA. SATCOM CI
+  # is test-and-build plus Vercel – satcom on 5280-team. This job overwrites
+  # those contexts if they fail. Preview deploys are also disabled on those
+  # 5280menu projects.
   skip-blocked-5280menu-vercel:
     if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
@@ -42,6 +42,7 @@ jobs:
           CONTEXTS=(
             $'Vercel \u2013 copress-dashboard'
             $'Vercel \u2013 copress-dashboard-x53b'
+            $'Vercel \u2013 ricks-conews-press'
           )
           state_for() {
             gh api "repos/${REPO}/commits/${SHA}/status" \

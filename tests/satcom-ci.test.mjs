@@ -11,4 +11,5 @@ test('SATCOM CI runs test-and-build and skips blocked 5280menu Vercel statuses',
   assert.match(workflow, /statuses: write/);
   assert.match(workflow, /Vercel \\u2013 copress-dashboard/);
   assert.match(workflow, /Vercel \\u2013 copress-dashboard-x53b/);
+  assert.match(workflow, /Vercel \\u2013 ricks-conews-press/);
 });
