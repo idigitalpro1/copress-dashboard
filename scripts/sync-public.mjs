@@ -12,6 +12,9 @@ const skip = new Set([
   'package.json', 'package-lock.json', 'package.json.md', 'next.config.mjs',
   'jsconfig.json', 'tsconfig.json', 'next-env.d.ts', 'vercel.json',
   'README.md', 'AGENTS.md', 'CLAUDE.md', 'CODEX.md',
+  // Operator-only trees: Clerk-gated HTML is enough for the dashboard, but these
+  // must not be copied as unauthenticated static files if the matcher is ever skipped.
+  'briefings', 'showcase-prospects', 'newsletter-drafts',
 ]);
 
 await rm(dest, { recursive: true, force: true });

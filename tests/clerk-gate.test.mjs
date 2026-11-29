@@ -1,5 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { needsGate, isEmailAllowed, getAllowedEmails, safeRedirectPath, denialResponse, checkRequest, isClerkConfigured, MIDDLEWARE_MATCHER } from '../lib/clerk-gate.js';
 
 test('operator pages are gated; public surfaces are not', () => {
@@ -18,6 +19,35 @@ test('subscribe.thevillager.today is never gated (LOCK-003)', () => {
 test('middleware matcher is a Next.js catch-all excluding static assets', () => {
   assert.ok(Array.isArray(MIDDLEWARE_MATCHER) && MIDDLEWARE_MATCHER.length >= 1);
   assert.match(MIDDLEWARE_MATCHER[0], /_next/);
+  assert.match(MIDDLEWARE_MATCHER[0], /css\|js/);
+  assert.doesNotMatch(MIDDLEWARE_MATCHER[0], /txt\|md\|json/);
+});
+
+test('operator documents are gated, not skipped as static assets', async () => {
+  const mw = readFileSync(new URL('../middleware.js', import.meta.url), 'utf8');
+  const sync = readFileSync(new URL('../scripts/sync-public.mjs', import.meta.url), 'utf8');
+  assert.match(mw, /woff2\?\|xml\|webmanifest/);
+  assert.doesNotMatch(mw, /txt\|md\|json/);
+  assert.match(sync, /'briefings'/);
+  assert.match(sync, /'showcase-prospects'/);
+  assert.match(sync, /'newsletter-drafts'/);
+  for (const p of [
+    '/briefings/2026-10-21.txt',
+    '/data/wrc-billing-escalation-for-patrick.md',
+    '/showcase-prospects/showcase-leads.json',
+  ]) {
+    assert.equal(needsGate('satcom.conews.press', p), true, p);
+    const unconfigured = denialResponse(
+      { kind: 'unconfigured' },
+      new Request('https://satcom.conews.press' + p),
+    );
+    assert.equal(unconfigured.status, 503, p);
+    const signedOut = denialResponse(
+      { kind: 'signed-out' },
+      new Request('https://satcom.conews.press' + p),
+    );
+    assert.equal(signedOut.status, 302, p);
+  }
 });
 
 test('allowlist: verified match only, case-insensitive, empty denies', () => {

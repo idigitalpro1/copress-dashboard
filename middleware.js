@@ -5,7 +5,7 @@ import { needsGate, checkRequest, denialResponse } from './lib/clerk-gate.js';
 
 export const config = {
   matcher: [
-    '/((?!_next/static|_next/image|favicon.ico|.*\\.(?:css|js|mjs|map|png|jpg|jpeg|gif|svg|ico|webp|woff2?|txt|md|json|xml|webmanifest|mp4|webm|vtt)$).*)',
+    '/((?!_next/static|_next/image|favicon.ico|.*\\.(?:css|js|mjs|map|png|jpg|jpeg|gif|svg|ico|webp|woff2?|xml|webmanifest|mp4|webm|vtt)$).*)',
   ],
 };
 
