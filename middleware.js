@@ -21,6 +21,15 @@ export default async function middleware(request) {
     result = { kind: 'signed-out' };
   }
   const denial = denialResponse(result, request);
-  if (denial) return denial;
+  if (denial) {
+    // Next.js middleware rejects relative Location headers (Invalid URL), so make sign-in redirects absolute.
+    const location = denial.headers.get('location');
+    if (location && location.startsWith('/')) {
+      const res = NextResponse.redirect(new URL(location, request.url), denial.status);
+      res.headers.set('Cache-Control', 'no-store');
+      return res;
+    }
+    return denial;
+  }
   return NextResponse.next({ headers: { 'Cache-Control': 'private, no-store' } });
 }
