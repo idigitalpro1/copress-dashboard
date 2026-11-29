@@ -2,7 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { createCreatorUploadHandler } from '../lib/creator-upload/handler.js';
-import { parseCreatorTokens, matchEnvToken, matchSubmitBasic, hashToken, incomingPublicId, generateToken } from '../lib/creator-upload/tokens.js';
+import { parseCreatorTokens, matchEnvToken, matchSubmitBasic, hashToken, incomingPublicId, generateToken, SUBMIT_PASSWORD_MIN } from '../lib/creator-upload/tokens.js';
+import { platformClientIp } from '../lib/request-ip.js';
 import { isAllowedVideo, MAX_FILE_BYTES } from '../lib/creator-upload/limits.js';
 import { incomingFolder, isIncomingPublicId } from '../lib/video-studio/incoming.js';
 import { apiSignature } from '../lib/video-studio/cloudinary.js';
@@ -14,6 +15,7 @@ const CREATOR_LINE = `paul-hill|Paul Hill|${TOKEN}`;
 const CLOUD = { CLOUDINARY_URL: 'cloudinary://111222333:cloud-secret-value@satcomtest' };
 const NOW = Date.parse('2026-10-01T12:00:00Z');
 const PASSWORD = 'correct horse battery staple';
+const SUBMIT_PASS = 'submit-pass-word-32chars-minimum!';
 
 function response() {
   return { headers: {}, statusCode: 0, body: undefined, setHeader(k, v) { this.headers[k] = v; }, end(v) { this.body = v; }, get json() { return JSON.parse(this.body); } };
@@ -23,11 +25,16 @@ function handlerWith(env, fetchImpl = async () => { throw new Error('unexpected 
   return createCreatorUploadHandler({ getEnv: () => env, fetchImpl, clock: () => NOW, sleep: async () => {} });
 }
 
-async function call(handler, { method = 'POST', body, header = true, ip = '203.0.113.20', authorization } = {}) {
+async function call(handler, { method = 'POST', body, header = true, ip = '203.0.113.20', authorization, headers = {} } = {}) {
   const res = response();
   await handler({
     method, url: '/api/creator-upload', body,
-    headers: { ...(header ? { 'x-creator-upload': '1' } : {}), 'x-forwarded-for': ip, ...(authorization ? { authorization } : {}) },
+    headers: {
+      ...(header ? { 'x-creator-upload': '1' } : {}),
+      'x-forwarded-for': ip,
+      ...(authorization ? { authorization } : {}),
+      ...headers,
+    },
   }, res);
   return res;
 }
@@ -92,16 +99,30 @@ test('a valid token returns only the creator label', async () => {
 });
 
 test('SATCOM_VIDEO_SUBMIT basic auth maps to Paul Hill without a URL token', async () => {
-  const env = { SATCOM_VIDEO_SUBMIT_USER: 'paul', SATCOM_VIDEO_SUBMIT_PASSWORD: 'submit-pass-word', ...CLOUD };
-  assert.equal(matchSubmitBasic(env, 'Basic ' + Buffer.from('paul:submit-pass-word').toString('base64')).slug, 'paul-hill');
+  const env = { SATCOM_VIDEO_SUBMIT_USER: 'paul', SATCOM_VIDEO_SUBMIT_PASSWORD: SUBMIT_PASS, ...CLOUD };
+  assert.equal(SUBMIT_PASSWORD_MIN, 32);
+  assert.equal(matchSubmitBasic(env, 'Basic ' + Buffer.from('paul:' + SUBMIT_PASS).toString('base64')).slug, 'paul-hill');
   assert.equal(matchSubmitBasic(env, 'Basic ' + Buffer.from('paul:wrong-password').toString('base64')), null);
+  assert.equal(matchSubmitBasic({ SATCOM_VIDEO_SUBMIT_USER: 'paul', SATCOM_VIDEO_SUBMIT_PASSWORD: 'short-8+' }, 'Basic ' + Buffer.from('paul:short-8+').toString('base64')), null);
   const handler = handlerWith(env);
   const res = await call(handler, {
     body: { op: 'session' },
-    authorization: 'Basic ' + Buffer.from('paul:submit-pass-word').toString('base64'),
+    authorization: 'Basic ' + Buffer.from('paul:' + SUBMIT_PASS).toString('base64'),
   });
   assert.equal(res.statusCode, 200, res.body);
   assert.deepEqual(res.json, { ok: true, creator: 'Paul Hill' });
+});
+
+test('submit limiter keys the platform IP, not the leftmost X-Forwarded-For hop', () => {
+  assert.equal(platformClientIp({
+    headers: { 'x-forwarded-for': '198.51.100.1, 203.0.113.9', 'x-vercel-forwarded-for': '203.0.113.9' },
+  }), '203.0.113.9');
+  assert.equal(platformClientIp({
+    headers: { 'x-forwarded-for': '198.51.100.1, 203.0.113.9' },
+  }), '203.0.113.9');
+  assert.equal(platformClientIp({
+    headers: { 'x-real-ip': '203.0.113.50', 'x-forwarded-for': '198.51.100.1' },
+  }), '203.0.113.50');
 });
 
 test('sign locks folder, private type, draft tags and context; bytes never go through the function', async () => {

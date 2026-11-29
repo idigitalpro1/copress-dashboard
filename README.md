@@ -50,7 +50,7 @@ Browser uploads go **direct to Cloudinary** with a server signature. Video bytes
 | `CLOUDINARY_URL` | `cloudinary://<key>:<secret>@<cloud>` for signed uploads/delivery. Or set `CLOUDINARY_CLOUD_NAME` + `CLOUDINARY_API_KEY` + `CLOUDINARY_API_SECRET`. |
 | `CREATOR_UPLOAD_TOKENS` | Paul Hill phone-upload links. Format `paul-hill\|Paul Hill\|<token>`. Empty = no valid token links. |
 | `SATCOM_VIDEO_SUBMIT_USER` | Optional HTTP Basic user for `/video/submit` (maps to Paul Hill). |
-| `SATCOM_VIDEO_SUBMIT_PASSWORD` | Optional HTTP Basic password (8+ chars) for `/video/submit`. |
+| `SATCOM_VIDEO_SUBMIT_PASSWORD` | Optional HTTP Basic password (32–128 chars) for `/video/submit`. |
 | `VIDEO_STUDIO_PASSWORD` | Enables `/api/studio` (12+ chars). The HTML page is still Clerk-gated. |
 | `VIDEO_STUDIO_UPLOAD_TYPE` | `authenticated` (default) or `upload`. |
 | `VIDEO_STUDIO_LANGUAGE` | Speech-to-text hint, default `en`. |

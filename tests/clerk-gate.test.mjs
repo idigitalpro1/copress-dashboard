@@ -12,8 +12,18 @@ test('operator pages are gated; public surfaces are not', () => {
   }
 });
 
-test('subscribe.thevillager.today is never gated (LOCK-003)', () => {
+test('subscribe.thevillager.today only ungates the QR door (LOCK-003)', () => {
   assert.equal(needsGate('subscribe.thevillager.today', '/'), false);
+  assert.equal(needsGate('subscribe.thevillager.today', '/subscribe-villager/'), false);
+  for (const p of [
+    '/index.html',
+    '/data/wrc-billing-escalation-for-patrick.md',
+    '/briefings/2026-10-21.txt',
+    '/api/development-board',
+    '/apistore',
+  ]) {
+    assert.equal(needsGate('subscribe.thevillager.today', p), true, p);
+  }
 });
 
 test('middleware matcher is a Next.js catch-all excluding static assets', () => {
@@ -31,6 +41,9 @@ test('operator documents are gated, not skipped as static assets', async () => {
   assert.match(sync, /'briefings'/);
   assert.match(sync, /'showcase-prospects'/);
   assert.match(sync, /'newsletter-drafts'/);
+  assert.match(sync, /lstatSync/);
+  assert.match(sync, /isSymbolicLink/);
+  assert.match(sync, /dereference: false/);
   for (const p of [
     '/briefings/2026-10-21.txt',
     '/data/wrc-billing-escalation-for-patrick.md',
