@@ -1,1 +1,1 @@
-export { default } from '../../api/whoami.js';
+export { default } from '../../handlers/whoami.js';

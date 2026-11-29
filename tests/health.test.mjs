@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { healthPayload, HEALTH_VERSION } from '../lib/health.js';
-import handler from '../api/health.js';
+import handler from '../handlers/health.js';
 
 test('health payload is cache-free and does not check upstream hosts', () => {
   const payload = healthPayload();

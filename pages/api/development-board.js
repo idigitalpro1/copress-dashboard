@@ -1,1 +1,1 @@
-export { default } from '../../api/development-board.js';
+export { default } from '../../handlers/development-board.js';

@@ -1,1 +1,1 @@
-export { default } from '../../api/creator-upload.js';
+export { default } from '../../handlers/creator-upload.js';

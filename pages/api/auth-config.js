@@ -1,1 +1,1 @@
-export { default } from '../../api/auth-config.js';
+export { default } from '../../handlers/auth-config.js';

@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { publicCatalog, feedQuery, readCatalog, googleVideoCatalog } from '../lib/video-feed.js';
-import { createVideoHandler } from '../api/videos.js';
+import { createVideoHandler } from '../handlers/videos.js';
 
 const now = Date.parse('2026-09-27T02:00:00Z');
 const clip = overrides => ({

@@ -1,2 +1,2 @@
-export { default } from '../../../api/studio/index.js';
+export { default } from '../../../handlers/studio/index.js';
 export const maxDuration = 60;

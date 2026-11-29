@@ -1,1 +1,1 @@
-export { default } from '../../api/mcp.js';
+export { default } from '../../handlers/mcp.js';

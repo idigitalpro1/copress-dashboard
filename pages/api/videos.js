@@ -1,1 +1,1 @@
-export { default } from '../../api/videos.js';
+export { default } from '../../handlers/videos.js';

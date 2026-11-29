@@ -4,8 +4,8 @@ import { createServer } from 'node:http';
 import { readFileSync } from 'node:fs';
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { StreamableHTTPClientTransport } from '@modelcontextprotocol/sdk/client/streamableHttp.js';
-import handler from '../api/mcp.js';
-import health from '../api/health.js';
+import handler from '../handlers/mcp.js';
+import health from '../handlers/health.js';
 let server, base;
 before(async () => {
   server = createServer((req,res)=> req.url === '/api/health' ? health(req,res) : handler(req,res));

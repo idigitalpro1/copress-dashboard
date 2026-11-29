@@ -7,7 +7,7 @@ const root = fileURLToPath(new URL('..', import.meta.url));
 const dest = join(root, 'public');
 
 const skip = new Set([
-  'node_modules', '.git', '.next', 'public', 'api', 'lib', 'tests', 'pages', 'app',
+  'node_modules', '.git', '.next', 'public', 'api', 'handlers', 'lib', 'tests', 'pages', 'app',
   'scripts', 'packages', 'supabase', 'middleware.js', 'middleware.ts',
   'package.json', 'package-lock.json', 'package.json.md', 'next.config.mjs',
   'jsconfig.json', 'tsconfig.json', 'next-env.d.ts', 'vercel.json',

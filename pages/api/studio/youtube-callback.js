@@ -1,1 +1,1 @@
-export { default } from '../../../api/studio/youtube-callback.js';
+export { default } from '../../../handlers/studio/youtube-callback.js';
