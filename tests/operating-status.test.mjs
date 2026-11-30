@@ -50,3 +50,15 @@ test('the dashboard no longer paints Ready from a stored key or the 847 placehol
   assert.match(html, /id="sendy-checked-at"/);
   assert.match(html, /id="stripe-checked-at"/);
 });
+
+test('static operating-card badges are not green Ready sample copy', () => {
+  const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+  assert.doesNotMatch(html, /class="stat-value ok"[^>]*>Ready</);
+  assert.doesNotMatch(html, /stat-label">CLI<\/span>\s*<span class="stat-value highlight"[^>]*>Ready</);
+  assert.doesNotMatch(html, /stat-label">SATCOM<\/span>\s*<span class="stat-value ok"[^>]*>Prod</);
+  assert.doesNotMatch(html, /stat-label">Notion<\/span>\s*<span class="stat-value"[^>]*>Sync Ready</);
+  assert.doesNotMatch(html, /stat-label">Create<\/span>\s*<span class="stat-value"[^>]*>Ready</);
+  assert.match(html, /stat-label">QR<\/span>\s*<span class="stat-value"[^>]*>Frozen</);
+  assert.match(html, /id="accounting-module-stripe">Unchecked/);
+  assert.match(html, /id="marketing-module-sendy">Unchecked/);
+});
