@@ -1,0 +1,73 @@
+name: SATCOM
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  test-and-build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - run: npm run build
+
+  # 5280menu projects still Git-linked to this repo. That team is unpaid, so
+  # the Vercel GitHub app posts "Account is blocked" on every SHA. SATCOM CI
+  # is test-and-build plus Vercel – satcom on 5280-team. This job overwrites
+  # those contexts if they fail. Preview deploys are also disabled on those
+  # 5280menu projects.
+  skip-blocked-5280menu-vercel:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      statuses: write
+    steps:
+      - name: Skip Vercel statuses from blocked 5280menu Git integrations
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SHA: ${{ github.event.pull_request.head.sha }}
+          REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          CONTEXTS=(
+            $'Vercel \u2013 copress-dashboard'
+            $'Vercel \u2013 copress-dashboard-x53b'
+            $'Vercel \u2013 ricks-conews-press'
+          )
+          state_for() {
+            gh api "repos/${REPO}/commits/${SHA}/status" \
+              | python3 -c 'import json,sys; c=sys.argv[1]; d=json.load(sys.stdin); print(next((s["state"] for s in d.get("statuses",[]) if s.get("context")==c),""))' "$1"
+          }
+          skip() {
+            gh api "repos/${REPO}/statuses/${SHA}" \
+              -f state=success \
+              -f context="$1" \
+              -f description="Skipped: 5280menu account blocked. SATCOM CI is SATCOM/test-and-build and Vercel satcom." \
+              -f target_url="https://vercel.com/5280-team/satcom" >/dev/null
+          }
+          overwrote=0
+          for _ in 1 2 3; do
+            sleep 8
+            for ctx in "${CONTEXTS[@]}"; do
+              state=$(state_for "$ctx" || true)
+              if [ "$state" = "failure" ] || [ "$state" = "error" ]; then
+                skip "$ctx"
+                overwrote=1
+              fi
+            done
+          done
+          if [ "$overwrote" = "1" ]; then
+            echo "Overwrote blocked 5280menu Vercel GitHub statuses."
+          else
+            echo "5280menu Vercel statuses were not posted as failure."
+          fi

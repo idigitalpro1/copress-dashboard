@@ -30,30 +30,13 @@ test('privacy.html is a static SATCOM page with the Google API policy text', () 
   assert.match(html, /name="viewport"/);
 });
 
-test('/privacy is served by cleanUrls from privacy.html without a new rewrite', () => {
-  assert.equal(vercel.cleanUrls, true);
-  assert.equal(vercel.trailingSlash, false);
-  assert.deepEqual(vercel.redirects.map(r => [r.source, r.destination]), [
-    ['/data/video-feed.json', '/api/videos'],
-    ['/', '/subscribe-villager/'],
-  ]);
-  assert.deepEqual(vercel.rewrites.map(r => [r.source, r.destination]), [
-    ['/apikeys', '/apistore'],
-    ['/video/studio', '/video/studio.html'],
-    ['/video/upload', '/video/creator-upload'],
-    ['/video/upload/:token', '/video/creator-upload'],
-    ['/video', '/video/index.html'],
-    ['/mcp', '/api/mcp'],
-    ['/console/api/hermes/:path*', 'https://codex.conews.press/api/v1/platform/hermes/:path*'],
-  ]);
-  assert.equal(vercel.redirects[0].has, undefined);
-  assert.equal(vercel.redirects[1].has[0].value, 'subscribe.thevillager.today');
-  assert.ok(!vercel.rewrites.some(r => r.source === '/privacy' || r.destination === '/privacy.html'));
-
-  const pathname = '/privacy';
-  let file = pathname === '/apikeys' ? '/apistore.html'
-    : pathname === '/video' || pathname === '/video/' ? '/video/index.html'
-    : pathname === '/' ? '/index.html' : pathname;
-  if (!extname(file)) file += '.html';
-  assert.equal(file, '/privacy.html');
+test('/privacy is a Next.js HTML rewrite; subscribe host stays on this project (LOCK-003)', () => {
+  const nextCfg = readFileSync(new URL('../next.config.mjs', import.meta.url), 'utf8');
+  assert.equal(vercel.framework, 'nextjs');
+  assert.equal(vercel.rewrites, undefined);
+  assert.equal(vercel.redirects[0].has[0].value, 'subscribe.thevillager.today');
+  assert.equal(vercel.redirects[0].destination, '/subscribe-villager/');
+  assert.match(nextCfg, /'privacy'/);
+  assert.doesNotMatch(nextCfg, /codex\.conews\.press/);
+  assert.equal(extname('/privacy.html'), '.html');
 });

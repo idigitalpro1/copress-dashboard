@@ -69,7 +69,7 @@
         <div class="tabs" role="tablist">
           <button role="tab" aria-selected="true" data-tab="edit">Format &amp; brand</button>
           <button role="tab" aria-selected="false" data-tab="captions">Captions</button>
-          <button role="tab" aria-selected="false" data-tab="ai">AI assist</button>
+          <button role="tab" aria-selected="false" data-tab="ai">Live Intelligence assist</button>
           <button role="tab" aria-selected="false" data-tab="images">Images</button>
           <button role="tab" aria-selected="false" data-tab="export">Export</button>
           <button role="tab" aria-selected="false" data-tab="publish">Publish</button>
@@ -77,7 +77,7 @@
 
         <div class="tab" data-panel="edit">
           <fieldset><legend>Social formats</legend><div id="formats" class="checks"></div></fieldset>
-          <label>Reframe focus<select id="gravity"><option value="center">Center</option><option value="auto">Auto (AI subject tracking)</option><option value="north">Top</option><option value="south">Bottom</option></select></label>
+          <label>Reframe focus<select id="gravity"><option value="center">Center</option><option value="auto">Auto (subject tracking)</option><option value="north">Top</option><option value="south">Bottom</option></select></label>
           <label>Title preset<select id="brand"></select></label>
           <label>Corner mark<select id="bug"><option value="wordmark">Text wordmark</option><option value="logo">Uploaded logo</option><option value="none">None</option></select></label>
           <label class="file small">Upload logo for this title (PNG)<input id="upload-logo" type="file" accept="image/png,image/svg+xml,image/webp"></label>
@@ -189,7 +189,7 @@
           <label>Date<input id="pub-date" type="date" required></label>
         </div>
         <fieldset>
-          <legend>AI-written fields — mark each as reviewed</legend>
+          <legend>Live Intelligence-written fields — mark each as reviewed</legend>
           <label class="inline"><input id="rev-title" type="checkbox"> Title reviewed</label>
           <label class="inline"><input id="rev-desc" type="checkbox"> Description reviewed</label>
           <label class="inline"><input id="rev-captions" type="checkbox"> Captions reviewed</label>
@@ -214,5 +214,6 @@
     </section>
   </div>
 </main>
+<script src="/js/clerk-auth.js" data-clerk-mode="userbutton" defer></script>
 </body>
 </html>
