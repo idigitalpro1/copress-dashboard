@@ -10,7 +10,8 @@
     "build": "node scripts/build-codex.mjs && node scripts/build-video.mjs",
     "test": "node --test tests/*.test.mjs",
     "dev": "node scripts/dev-codex.mjs",
-    "verify:mcp": "node scripts/verify-mcp.mjs"
+    "verify:mcp": "node scripts/verify-mcp.mjs",
+    "brand:nest": "node scripts/build-nest-brand.mjs"
   },
   "dependencies": {
     "@clerk/backend": "^3.22.0",
