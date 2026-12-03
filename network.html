@@ -4,27 +4,31 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Network HQ — copress.news</title>
+<link rel="icon" href="/brand/nest/favicon.svg" type="image/svg+xml"><link rel="icon" href="/brand/nest/favicon-32.png" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="/brand/nest/apple-touch-icon.png"><meta name="theme-color" content="#070c14">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,900;1,700&family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,900;1,700&family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;0,9..40,800&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
 :root{
-  --bg:#08111e;
-  --surface:#0d1a2d;
-  --surface2:#122035;
-  --border:#1e2f47;
-  --text:#e8edf5;
-  --muted:#5a7090;
-  --gold:#c8a84b;
-  --gold-bright:#f5c842;
-  --green:#22d3a0;
-  --red:#e5534b;
-  --blue:#4d8ef0;
-  --navy:#0a1628;
-  --r:12px;
-  --font:'Space Grotesk',system-ui,sans-serif;
-  --serif:'Playfair Display',Georgia,serif;
-  --mono:'JetBrains Mono',monospace;
+  /* Nest design system (brand/nest/tokens.json, theme "nest") */
+  --bg:#070c14;          /* bg */
+  --bg-mid:#090e18;      /* bg-mid (pill grounds on surface) */
+  --surface:#0d1520;     /* surface */
+  --surface2:#111d2e;    /* surface-hi */
+  --border:#c8a84b1a;    /* border (gold hairline 10%) */
+  --text:#e2ddd5;        /* ink */
+  --muted:#8a8480;       /* ink-mid */
+  --gold:#c8a84b;        /* gold / gold-text */
+  --gold-bright:#e8d49a; /* gold-pale */
+  --green:#27ae60;       /* ok */
+  --red:#e0574a;         /* red-text */
+  --blue:#3498db;        /* info */
+  --navy:#0a1628;        /* navy */
+  --on-gold:#080c14;     /* on-gold */
+  --r:12px;              /* radius-xl (Network HQ cards) */
+  --font:'DM Sans',system-ui,sans-serif;
+  --serif:'Playfair Display',Georgia,'Times New Roman',serif;
+  --mono:'DM Mono',ui-monospace,monospace;
 }
 body{font-family:var(--font);background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden}
 
@@ -45,11 +49,11 @@ body{font-family:var(--font);background:var(--bg);color:var(--text);min-height:1
   text-decoration:none;border:1px solid var(--border);color:var(--muted);
 }
 .nav-pill:hover{border-color:var(--gold);color:var(--gold)}
-.nav-pill.active{background:var(--gold);color:#08111e;border-color:var(--gold)}
+.nav-pill.active{background:var(--gold);color:var(--on-gold);border-color:var(--gold)}
 .nav-right{margin-left:auto;display:flex;align-items:center;gap:10px}
 .ip-badge{
   font-family:var(--mono);font-size:.72rem;font-weight:600;
-  background:rgba(77,142,240,.12);border:1px solid rgba(77,142,240,.3);
+  background:rgba(52,152,219,.12);border:1px solid rgba(52,152,219,.3);
   color:var(--blue);padding:4px 10px;border-radius:6px;
   cursor:help;
 }
@@ -65,7 +69,7 @@ body{font-family:var(--font);background:var(--bg);color:var(--text);min-height:1
 }
 .hero-left{}
 .hero-eyebrow{
-  font-size:.68rem;letter-spacing:.2em;text-transform:uppercase;
+  font-family:var(--mono);font-size:.68rem;letter-spacing:.2em;text-transform:uppercase;
   color:var(--gold);margin-bottom:10px;
 }
 .hero-title{
@@ -89,14 +93,14 @@ body{font-family:var(--font);background:var(--bg);color:var(--text);min-height:1
 }
 .stat-card:hover{border-color:var(--gold)}
 .stat-val{font-family:var(--mono);font-size:1.1rem;font-weight:600;margin-bottom:3px}
-.stat-label{font-size:.7rem;color:var(--muted);text-transform:uppercase;letter-spacing:.08em}
+.stat-label{font-family:var(--mono);font-size:.7rem;color:var(--muted);text-transform:uppercase;letter-spacing:.08em}
 .stat-green{color:var(--green)}
 .stat-blue{color:var(--blue)}
 .stat-gold{color:var(--gold)}
 
 /* ── Section label ── */
 .sec-label{
-  font-size:.68rem;letter-spacing:.15em;text-transform:uppercase;
+  font-family:var(--mono);font-size:.68rem;letter-spacing:.15em;text-transform:uppercase;
   color:var(--muted);margin-bottom:18px;display:flex;align-items:center;gap:10px;
 }
 .sec-label::after{content:'';flex:1;height:1px;background:var(--border)}
@@ -146,7 +150,7 @@ body{font-family:var(--font);background:var(--bg);color:var(--text);min-height:1
 .prop-card:hover .prop-thumb img{transform:scale(1.04)}
 .prop-thumb-overlay{
   position:absolute;inset:0;
-  background:linear-gradient(to bottom,transparent 40%,rgba(8,17,30,.9) 100%);
+  background:linear-gradient(to bottom,transparent 40%,rgba(7,12,20,.9) 100%);
   pointer-events:none;
 }
 .prop-thumb-url{
@@ -159,9 +163,9 @@ body{font-family:var(--font);background:var(--bg);color:var(--text);min-height:1
   padding:3px 10px;border-radius:20px;
   font-size:.65rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;
 }
-.status-live{background:rgba(34,211,160,.2);color:var(--green);border:1px solid rgba(34,211,160,.4)}
-.status-dev {background:rgba(77,142,240,.2);color:var(--blue);border:1px solid rgba(77,142,240,.4)}
-.status-plan{background:rgba(90,112,144,.15);color:var(--muted);border:1px solid rgba(90,112,144,.3)}
+.status-live{background:linear-gradient(rgba(39,174,96,.2),rgba(39,174,96,.2)) var(--bg);color:var(--green);border:1px solid rgba(39,174,96,.4)}
+.status-dev {background:linear-gradient(rgba(52,152,219,.2),rgba(52,152,219,.2)) var(--bg);color:var(--blue);border:1px solid rgba(52,152,219,.4)}
+.status-plan{background:linear-gradient(rgba(138,132,128,.15),rgba(138,132,128,.15)) var(--bg);color:var(--muted);border:1px solid rgba(138,132,128,.3)}
 .prop-thumb-ip{
   position:absolute;top:10px;left:14px;
   font-family:var(--mono);font-size:.62rem;
@@ -180,7 +184,7 @@ body{font-family:var(--font);background:var(--bg);color:var(--text);min-height:1
 }
 .prop-tag{
   padding:2px 8px;border-radius:4px;font-size:.67rem;font-weight:600;
-  background:rgba(255,255,255,.06);color:var(--muted);border:1px solid var(--border);
+  background:var(--bg-mid);color:var(--muted);border:1px solid var(--border);
 }
 
 /* Department action buttons — THE SPINE LINKS */
@@ -205,7 +209,7 @@ body{font-family:var(--font);background:var(--bg);color:var(--text);min-height:1
 .dept-btn:hover{
   background:rgba(255,255,255,.06);
   border-color:var(--dept-color,var(--gold));
-  color:var(--dept-color,var(--gold));
+  color:var(--text);
   transform:translateX(1px);
 }
 .dept-icon{font-size:.9rem}
@@ -246,7 +250,7 @@ body{font-family:var(--font);background:var(--bg);color:var(--text);min-height:1
 .city-card:hover .city-thumb img{transform:scale(1.06)}
 .city-thumb-overlay{
   position:absolute;inset:0;
-  background:linear-gradient(to bottom,transparent 30%,rgba(8,17,30,.85));
+  background:linear-gradient(to bottom,transparent 30%,rgba(7,12,20,.85));
 }
 .city-body{padding:12px 14px}
 .city-name{font-weight:700;font-size:.9rem;margin-bottom:2px}
@@ -263,7 +267,7 @@ body{font-family:var(--font);background:var(--bg);color:var(--text);min-height:1
 .city-dept{
   padding:2px 7px;border-radius:4px;
   font-size:.62rem;font-weight:600;
-  background:rgba(255,255,255,.05);color:var(--muted);
+  background:var(--bg-mid);color:var(--muted);
   border:1px solid var(--border);
   text-decoration:none;
   transition:all .15s;
@@ -272,7 +276,7 @@ body{font-family:var(--font);background:var(--bg);color:var(--text);min-height:1
 
 /* ── SATCOM rollout ownership board ── */
 .rollout-board{
-  background:linear-gradient(135deg,rgba(13,26,45,.98),rgba(8,17,30,.96));
+  background:linear-gradient(135deg,rgba(13,21,32,.98),rgba(7,12,20,.96));
   border:1px solid rgba(200,168,75,.26);
   border-radius:var(--r);
   overflow:hidden;
@@ -418,25 +422,25 @@ body{font-family:var(--font);background:var(--bg);color:var(--text);min-height:1
   padding:11px 12px;
 }
 .packet-title{
-  color:#f9a8d4;
+  color:var(--gold-bright);
   font-weight:800;
   font-size:.78rem;
   margin-bottom:4px;
 }
 .packet-copy{
-  color:var(--muted);
+  color:var(--text);
   line-height:1.35;
   font-size:.68rem;
   margin-bottom:9px;
 }
 .packet-link{
-  color:#f9a8d4;
+  color:var(--gold-bright);
   text-decoration:none;
   font-family:var(--mono);
   font-size:.64rem;
   font-weight:700;
 }
-.packet-link:hover{color:var(--gold-bright)}
+.packet-link:hover{color:var(--text)}
 .packet-actions{
   display:flex;
   align-items:center;
@@ -469,7 +473,7 @@ body{font-family:var(--font);background:var(--bg);color:var(--text);min-height:1
   content:'';
   position:absolute;
   inset:0;
-  background:linear-gradient(to bottom,transparent 36%,rgba(8,17,30,.92));
+  background:linear-gradient(to bottom,transparent 36%,rgba(7,12,20,.92));
 }
 .mini-thumb-label{
   position:absolute;
@@ -481,7 +485,7 @@ body{font-family:var(--font);background:var(--bg);color:var(--text);min-height:1
   align-items:center;
   justify-content:space-between;
   gap:8px;
-  color:#fff;
+  color:var(--text);
   font-size:.67rem;
   font-weight:700;
 }
@@ -528,8 +532,8 @@ body{font-family:var(--font);background:var(--bg);color:var(--text);min-height:1
   position:relative;
 }
 .site-card.is-pilot{border-color:rgba(200,168,75,.42)}
-.site-card.is-revenue{border-color:rgba(34,211,160,.34)}
-.site-card.is-scale{border-color:rgba(77,142,240,.34)}
+.site-card.is-revenue{border-color:rgba(39,174,96,.34)}
+.site-card.is-scale{border-color:rgba(52,152,219,.34)}
 .site-card-thumb{
   height:78px;
   background:var(--surface2);
@@ -582,7 +586,7 @@ body{font-family:var(--font);background:var(--bg);color:var(--text);min-height:1
 }
 .site-pill{
   border:1px solid var(--border);
-  background:rgba(255,255,255,.04);
+  background:#090e18; /* bg-mid */
   color:var(--muted);
   border-radius:5px;
   padding:2px 6px;
@@ -625,7 +629,7 @@ body{font-family:var(--font);background:var(--bg);color:var(--text);min-height:1
 .server-panel-ip{
   font-family:var(--mono);font-size:.8rem;
   color:var(--blue);margin-left:auto;
-  background:rgba(77,142,240,.1);padding:3px 10px;border-radius:6px;
+  background:rgba(52,152,219,.1);padding:3px 10px;border-radius:6px;
 }
 .server-rows{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr))}
 .server-row{
@@ -634,7 +638,7 @@ body{font-family:var(--font);background:var(--bg);color:var(--text);min-height:1
   border-bottom:1px solid var(--border);
 }
 .server-row:nth-child(n) { border-right:1px solid var(--border); }
-.server-row-key{font-size:.68rem;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;margin-bottom:4px}
+.server-row-key{font-family:var(--mono);font-size:.68rem;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;margin-bottom:4px}
 .server-row-val{font-family:var(--mono);font-size:.82rem;font-weight:600;color:var(--text)}
 .server-row-val.green{color:var(--green)}
 .server-row-val.blue{color:var(--blue)}
@@ -653,12 +657,19 @@ body{font-family:var(--font);background:var(--bg);color:var(--text);min-height:1
 }
 @keyframes spin{to{transform:rotate(360deg)}}
 
+/* ── Nest focus + motion ── */
+a:focus-visible,button:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important}
+}
+
 /* ── Card entrance ── */
 @keyframes cardIn{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
 .prop-card,.city-card{animation:cardIn .4s ease both}
 
 /* ── Responsive ── */
 @media(max-width:600px){
+  #topnav{overflow-x:auto;overflow-y:hidden}
   .props-grid{grid-template-columns:1fr}
   .hero{flex-direction:column}
   .hero-stats{width:100%}
@@ -986,15 +997,15 @@ body{font-family:var(--font);background:var(--bg);color:var(--text);min-height:1
         </div>
         <div class="prop-actions">
           <a class="dept-btn" href="/" style="--dept-color:#c8a84b"><span class="dept-icon">✒</span> Editorial</a>
-          <a class="dept-btn" href="/newsletter" style="--dept-color:#f8834f"><span class="dept-icon">📧</span> Marketing</a>
-          <a class="dept-btn" href="/" style="--dept-color:#22d3a0"><span class="dept-icon">📒</span> Accounting</a>
-          <a class="dept-btn" href="/" style="--dept-color:#a67cf8"><span class="dept-icon">🎯</span> Campaigns</a>
+          <a class="dept-btn" href="/newsletter" style="--dept-color:#1abc9c"><span class="dept-icon">📧</span> Marketing</a>
+          <a class="dept-btn" href="/" style="--dept-color:#7f8c8d"><span class="dept-icon">📒</span> Accounting</a>
+          <a class="dept-btn" href="/" style="--dept-color:#9b59b6"><span class="dept-icon">🎯</span> Campaigns</a>
         </div>
       </div>
     </div>
 
     <!-- 2. 5280.menu -->
-    <div class="prop-card" style="--prop-color:#4d8ef0" id="card-5280">
+    <div class="prop-card" style="--prop-color:#3498db" id="card-5280">
       <div class="prop-thumb" onclick="window.open('https://5280.menu','_blank')">
         <img src="https://s0.wordpress.com/mshots/v1/https%3A%2F%2F5280.menu%2F?w=800&h=400"
              alt="5280.menu"
@@ -1021,15 +1032,15 @@ body{font-family:var(--font);background:var(--bg);color:var(--text);min-height:1
         </div>
         <div class="prop-actions">
           <a class="dept-btn" href="/" style="--dept-color:#c8a84b"><span class="dept-icon">✒</span> Editorial</a>
-          <a class="dept-btn" href="/newsletter" style="--dept-color:#f8834f"><span class="dept-icon">📧</span> Marketing</a>
-          <a class="dept-btn" href="/" style="--dept-color:#22d3a0"><span class="dept-icon">📒</span> Accounting</a>
-          <a class="dept-btn" href="/" style="--dept-color:#a67cf8"><span class="dept-icon">🎯</span> Campaigns</a>
+          <a class="dept-btn" href="/newsletter" style="--dept-color:#1abc9c"><span class="dept-icon">📧</span> Marketing</a>
+          <a class="dept-btn" href="/" style="--dept-color:#7f8c8d"><span class="dept-icon">📒</span> Accounting</a>
+          <a class="dept-btn" href="/" style="--dept-color:#9b59b6"><span class="dept-icon">🎯</span> Campaigns</a>
         </div>
       </div>
     </div>
 
     <!-- 3. copress-dashboard (THIS PLATFORM) -->
-    <div class="prop-card" style="--prop-color:#f5c842" id="card-copress">
+    <div class="prop-card" style="--prop-color:#c8a84b" id="card-copress">
       <div class="prop-thumb" onclick="window.open('https://copress-dashboard.vercel.app','_blank')">
         <img src="https://s0.wordpress.com/mshots/v1/https%3A%2F%2Fcopress-dashboard.vercel.app%2F?w=800&h=400"
              alt="copress-dashboard"
@@ -1055,16 +1066,16 @@ body{font-family:var(--font);background:var(--bg);color:var(--text);min-height:1
           <span class="prop-tag">6 modules</span>
         </div>
         <div class="prop-actions">
-          <a class="dept-btn" href="/" style="--dept-color:#f5c842"><span class="dept-icon">⬛</span> Dashboard</a>
-          <a class="dept-btn" href="/newsletter" style="--dept-color:#f8834f"><span class="dept-icon">📧</span> Newsletter</a>
-          <a class="dept-btn" href="/docs" style="--dept-color:#5b8ef5"><span class="dept-icon">📚</span> Docs Hub</a>
-          <a class="dept-btn" href="/learn" style="--dept-color:#a67cf8"><span class="dept-icon">🎓</span> Academy</a>
+          <a class="dept-btn" href="/" style="--dept-color:#c8a84b"><span class="dept-icon">⬛</span> Dashboard</a>
+          <a class="dept-btn" href="/newsletter" style="--dept-color:#2c7be5"><span class="dept-icon">📧</span> Newsletter</a>
+          <a class="dept-btn" href="/docs" style="--dept-color:#9b59b6"><span class="dept-icon">📚</span> Docs Hub</a>
+          <a class="dept-btn" href="/learn" style="--dept-color:#f39c12"><span class="dept-icon">🎓</span> Academy</a>
         </div>
       </div>
     </div>
 
     <!-- 4. Colorado Gambler -->
-    <div class="prop-card" style="--prop-color:#22C55E" id="card-gambling">
+    <div class="prop-card" style="--prop-color:#22c55e" id="card-gambling">
       <div class="prop-thumb" onclick="window.open('/cg-campaign-kit/manifest.json','_blank')">
         <img src="https://files.manuscdn.com/user_upload_by_module/session_file/92654332/GobgtSSRhpVfSJUk.jpg"
              alt="Colorado Gambler"
@@ -1090,16 +1101,16 @@ body{font-family:var(--font);background:var(--bg);color:var(--text);min-height:1
           <span class="prop-tag">Must be 21+</span>
         </div>
         <div class="prop-actions">
-          <a class="dept-btn" href="/cg-campaign-kit/manifest.json" target="_blank" style="--dept-color:#22C55E"><span class="dept-icon">♠</span> Manifest</a>
-          <a class="dept-btn" href="/cg-campaign-kit/email/newsletter-casino-guide.html" target="_blank" style="--dept-color:#C9A84C"><span class="dept-icon">📧</span> Casino Email</a>
-          <a class="dept-btn" href="/cg-campaign-kit/banners/banner-medium-rect-300x250.html" target="_blank" style="--dept-color:#3B82F6"><span class="dept-icon">▣</span> Banner</a>
-          <a class="dept-btn" href="https://github.com/idigitalpro1/colorado-gambler" target="_blank" style="--dept-color:#CC2222"><span class="dept-icon">⌁</span> Repo</a>
+          <a class="dept-btn" href="/cg-campaign-kit/manifest.json" target="_blank" style="--dept-color:#22c55e"><span class="dept-icon">♠</span> Manifest</a>
+          <a class="dept-btn" href="/cg-campaign-kit/email/newsletter-casino-guide.html" target="_blank" style="--dept-color:#c8a84b"><span class="dept-icon">📧</span> Casino Email</a>
+          <a class="dept-btn" href="/cg-campaign-kit/banners/banner-medium-rect-300x250.html" target="_blank" style="--dept-color:#3498db"><span class="dept-icon">▣</span> Banner</a>
+          <a class="dept-btn" href="https://github.com/idigitalpro1/colorado-gambler" target="_blank" style="--dept-color:#c0392b"><span class="dept-icon">⌁</span> Repo</a>
         </div>
       </div>
     </div>
 
     <!-- 5. 3CX Phone System -->
-    <div class="prop-card" style="--prop-color:#22d3a0" id="card-3cx">
+    <div class="prop-card" style="--prop-color:#27ae60" id="card-3cx">
       <div class="prop-thumb" onclick="window.open('https://1722.3cx.cloud','_blank')">
         <img src="https://s0.wordpress.com/mshots/v1/https%3A%2F%2F1722.3cx.cloud%2F?w=800&h=400"
              alt="3CX Phone System"
@@ -1107,7 +1118,7 @@ body{font-family:var(--font);background:var(--bg);color:var(--text);min-height:1
              loading="lazy">
         <div class="prop-thumb-overlay"></div>
         <div class="prop-thumb-status status-live">● Live</div>
-        <div class="prop-thumb-ip" style="color:#22d3a0">Cloud · 1722.3cx.cloud</div>
+        <div class="prop-thumb-ip" style="color:var(--green)">Cloud · 1722.3cx.cloud</div>
         <div class="prop-thumb-url">1722.3cx.cloud</div>
       </div>
       <div class="prop-body">
@@ -1139,16 +1150,16 @@ body{font-family:var(--font);background:var(--bg);color:var(--text);min-height:1
           <span class="prop-tag">SIP: sip:{ext}@1722.3cx.cloud</span>
         </div>
         <div class="prop-actions">
-          <a class="dept-btn" href="https://1722.3cx.cloud" target="_blank" style="--dept-color:#22d3a0"><span class="dept-icon">📞</span> Open 3CX</a>
+          <a class="dept-btn" href="https://1722.3cx.cloud" target="_blank" style="--dept-color:#27ae60"><span class="dept-icon">📞</span> Open 3CX</a>
           <a class="dept-btn" href="/" style="--dept-color:#c8a84b"><span class="dept-icon">✒</span> Editorial</a>
-          <a class="dept-btn" href="/" style="--dept-color:#22d3a0"><span class="dept-icon">📒</span> Accounting</a>
-          <a class="dept-btn" href="/" style="--dept-color:#a67cf8"><span class="dept-icon">🎯</span> Campaigns</a>
+          <a class="dept-btn" href="/" style="--dept-color:#7f8c8d"><span class="dept-icon">📒</span> Accounting</a>
+          <a class="dept-btn" href="/" style="--dept-color:#9b59b6"><span class="dept-icon">🎯</span> Campaigns</a>
         </div>
       </div>
     </div>
 
     <!-- 6. empire-courier.com -->
-    <div class="prop-card" style="--prop-color:#f8834f" id="card-empire">
+    <div class="prop-card" style="--prop-color:#e8794a" id="card-empire">
       <div class="prop-thumb" onclick="window.open('https://empire-courier.com','_blank')">
         <img src="https://s0.wordpress.com/mshots/v1/https%3A%2F%2Fempire-courier.com%2F?w=800&h=400"
              alt="empire-courier.com"
@@ -1174,9 +1185,9 @@ body{font-family:var(--font);background:var(--bg);color:var(--text);min-height:1
         </div>
         <div class="prop-actions">
           <a class="dept-btn" href="/" style="--dept-color:#c8a84b"><span class="dept-icon">✒</span> Editorial</a>
-          <a class="dept-btn" href="/newsletter" style="--dept-color:#f8834f"><span class="dept-icon">📧</span> Marketing</a>
-          <a class="dept-btn" href="/" style="--dept-color:#22d3a0"><span class="dept-icon">📒</span> Accounting</a>
-          <a class="dept-btn" href="/" style="--dept-color:#a67cf8"><span class="dept-icon">🎯</span> Campaigns</a>
+          <a class="dept-btn" href="/newsletter" style="--dept-color:#1abc9c"><span class="dept-icon">📧</span> Marketing</a>
+          <a class="dept-btn" href="/" style="--dept-color:#7f8c8d"><span class="dept-icon">📒</span> Accounting</a>
+          <a class="dept-btn" href="/" style="--dept-color:#9b59b6"><span class="dept-icon">🎯</span> Campaigns</a>
         </div>
       </div>
     </div>
