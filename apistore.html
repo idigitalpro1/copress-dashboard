@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>API Vault — myappstore.biz</title>
+<title>API Keys — SATCOM</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
@@ -223,6 +223,19 @@ body{font-family:'DM Sans',system-ui,sans-serif;background:var(--warm-white);col
     </div>
   </div>
 
+  <section class="mcp-panel" aria-labelledby="google-video-setup-title">
+    <h3 id="google-video-setup-title">Google Gemini · SATCOM Video Editor</h3>
+    <p>The AI draft endpoint reads the Gemini API key from the server runtime. A key saved in this browser vault stays local to this browser and does not configure Vercel, Cloud Run, or Plesk. Keep the production key out of page code and client side storage.</p>
+    <div class="mcp-code" role="note" aria-label="Server environment variable names">
+      GOOGLE_AGENT_API_KEY — restricted Gemini API key<br>
+      GOOGLE_AUTH_CLIENT_ID — OAuth client ID for sign in<br>
+      VIDEO_STORY_SESSION_SECRET — server only, random and at least 32 characters<br>
+      GOOGLE_WORKSPACE_DOMAIN=villagerpublishing.com<br>
+      GOOGLE_AGENT_MODEL — optional model override
+    </div>
+    <p>Configure these on the deployed server. The video editor accepts only published catalog IDs, requires a verified Villager Publishing sign in, and returns an unsaved draft for human review.</p>
+  </section>
+
   <!-- STATS -->
   <div class="stat-row">
     <div class="stat-card highlight">
@@ -417,7 +430,7 @@ body{font-family:'DM Sans',system-ui,sans-serif;background:var(--warm-white);col
 // ── DEFAULT API REGISTRY ──────────────────────────────────────────────────
 const DEFAULT_APIS = [
   // AI
-  { id:'gemini', name:'Aiace / Gemini', cat:'ai', icon:'🧠', color:'#1a73e8', desc:'Google/Aiace API-key lane for Gemini generation. Production uses GOOGLE_AGENT_API_KEY in env; this vault copy is browser-local operator reference only.', fields:[{label:'API Key',key:'GOOGLE_AGENT_API_KEY',ph:'AIza...'}], required:'required', inject:['editorial','marketing','newsletter'] },
+  { id:'gemini', name:'Google Gemini · SATCOM Video Editor', cat:'ai', icon:'🧠', color:'#1a73e8', desc:'Restricted Gemini API key for server-side video story drafting. GOOGLE_AGENT_API_KEY must be configured in the deployed server environment. This browser-local copy is an operator reference only and is not injected into dashboard modules.', fields:[{label:'API Key',key:'GOOGLE_AGENT_API_KEY',ph:'AIza...'}], required:'required', inject:[] },
   { id:'ollama', name:'Ollama / Hermes', cat:'ai', icon:'🤖', color:'#2d4a2d', desc:'Local LLM server. Hermes3:70b runs on your Mac. No cloud, no cost, no data leaving your machine.', fields:[{label:'Base URL',key:'OLLAMA_BASE_URL',ph:'http://localhost:11434'}], required:'hardwired', inject:['all'] },
   { id:'openai', name:'OpenAI', cat:'ai', icon:'⬛', color:'#10a37f', desc:'GPT-4o fallback. Optional — Gemini covers most use cases for free.', fields:[{label:'API Key',key:'OPENAI_API_KEY',ph:'sk-...'}], required:'optional', inject:[] },
   // Data

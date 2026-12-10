@@ -6,6 +6,51 @@
   <section id="viewer" hidden aria-label="Selected video">
     <div class="screen" id="screen"><div id="media"></div><button id="play" class="play" type="button" aria-label="Play selected video"><span aria-hidden="true">▶</span><span>Watch video</span></button><div class="screen-shade"></div><span id="badge" class="badge"></span></div>
     <div class="story"><div><p id="credit" class="credit"></p><h2 id="title"></h2><p id="description"></p></div><div class="transport"><button type="button" id="previous" aria-label="Previous video">←</button><span id="position" aria-live="polite"></span><button type="button" id="next" aria-label="Next video">→</button></div></div>
+    <details class="pro-tools" open>
+      <summary><span>Pro tools</span><span class="tools-kicker">Playback &amp; sharing</span></summary>
+      <div class="tools-body">
+        <div class="tools-row" role="group" aria-label="Playback tools">
+          <button type="button" id="skip-back" disabled aria-label="Skip back 10 seconds">−10s</button>
+          <button type="button" id="toggle-play" disabled>Play</button>
+          <button type="button" id="skip-forward" disabled aria-label="Skip forward 10 seconds">+10s</button>
+          <label class="speed-label">Speed<select id="speed" disabled><option value="0.5">0.5×</option><option value="0.75">0.75×</option><option value="1" selected>1× Normal</option><option value="1.25">1.25×</option><option value="1.5">1.5×</option><option value="2">2×</option></select></label>
+          <button type="button" id="loop" aria-pressed="false" disabled>Loop</button>
+          <output id="timecode" aria-label="Playback time" aria-live="off">00:00 / --:--</output>
+        </div>
+        <div class="tools-row" role="group" aria-label="Viewing and sharing tools">
+          <button type="button" id="pip" disabled>Picture-in-picture</button>
+          <button type="button" id="fullscreen">Fullscreen</button>
+          <button type="button" id="copy-link">Copy link</button>
+          <button type="button" id="copy-embed">Copy embed</button>
+        </div>
+        <label class="timestamp-option"><input type="checkbox" id="share-time" disabled> Share from current time</label>
+        <p id="tools-status" role="status">Press Watch video to enable playback tools.</p>
+        <div id="share-result" hidden><label for="share-code">Share code</label><textarea id="share-code" readonly rows="3"></textarea></div>
+        <section class="story-drafter" aria-labelledby="story-drafter-title">
+          <div class="drafter-heading"><div><strong id="story-drafter-title">AI news story draft</strong><span>Analyze the video’s audio and visuals</span></div><span class="review-badge">Review required</span></div>
+          <div class="story-auth">
+            <div><strong>Villager Publishing Editorial</strong><span id="story-auth-status">Checking Google Workspace sign-in…</span></div>
+            <div id="google-signin"></div>
+            <button type="button" id="story-signout" hidden>Sign out</button>
+          </div>
+          <div class="drafter-fields">
+            <label>Story length<select id="story-length"><option value="brief">Brief</option><option value="standard" selected>Standard</option><option value="extended">Extended</option></select></label>
+            <label class="notes-field">Reporting notes (optional)<textarea id="story-notes" rows="3" maxlength="2000" placeholder="Names, location, event, spelling, context, or questions to verify"></textarea></label>
+          </div>
+          <button type="button" id="generate-story" class="primary-tool" disabled>Generate draft from video</button>
+          <p id="story-status" role="status">Checking AI drafting availability…</p>
+          <div id="story-result" hidden>
+            <p class="draft-warning">AI DRAFT · Confirm every name, date, location, quote and event detail before publication.</p>
+            <label>Headline<input id="draft-headline" type="text"></label>
+            <label>Dek<textarea id="draft-dek" rows="2"></textarea></label>
+            <label>Story<textarea id="draft-body" rows="15"></textarea></label>
+            <label>Suggested caption<textarea id="draft-caption" rows="3"></textarea></label>
+            <div class="draft-checks"><div><strong>Observed in the video</strong><ul id="draft-observations"></ul></div><div><strong>Verify before publication</strong><ul id="draft-questions"></ul></div></div>
+            <div class="draft-actions"><button type="button" id="copy-story">Copy story</button><button type="button" id="copy-markdown">Copy full draft</button><button type="button" id="clear-story">Clear draft</button></div>
+          </div>
+        </section>
+      </div>
+    </details>
     <div class="playlist-heading"><span>More from the field</span><button type="button" id="rotation" aria-pressed="false">Pause slideshow</button></div>
     <div id="playlist" class="playlist" aria-label="Choose a video"></div>
   </section>

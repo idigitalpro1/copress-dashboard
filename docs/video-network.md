@@ -24,6 +24,24 @@ The plain iframe has a fixed height; the script embed adjusts it automatically. 
 
 Cards rotate every eight seconds while idle. Rotation pauses during playback, hover, keyboard focus, when offscreen or when the tab is hidden. Reduced-motion users start with rotation paused. Audio starts only after a viewer presses Play. The player supports native MP4, native or hls.js HLS, and privacy-enhanced YouTube embeds. Domain restrictions set by the media provider still apply.
 
+## Player pro tools
+
+The expandable Pro tools panel includes play/pause, ten-second skips, speed (0.5–2×), whole-video looping, picture-in-picture, fullscreen, and copyable links/iframe embeds. Start a video to enable native playback controls. Seek, loop, speed, and timestamp sharing are unavailable for live streams; YouTube uses its own embedded playback controls. Browser or iframe restrictions can disable fullscreen and picture-in-picture. A single recording stays in the player when it ends, so it can be replayed.
+
+Sharing includes the selected `video` ID and `rotate=false`, plus the current feed filters and theme. Select “Share from current time” to include `t` in seconds. The recipient starts playback manually, then the recording seeks to that time. The read-only code field remains available if clipboard access is denied. Localhost links and embeds are explicitly labeled as local previews; production sharing must be generated from the deployed host. Controls do not edit, upload, or publish footage.
+
+### AI story drafting
+
+The AI news story tool sends the selected published recording to the server only after an editor presses **Generate draft from video**. The server resolves the video by its catalog ID; the browser cannot provide an arbitrary media URL. Google/Aiace analyzes the audio and sampled video frames, returns structured fields, and the player displays an editable headline, dek, story, caption, direct observations, and questions to verify. No result is saved or published. Live and HLS sources are excluded from the initial implementation.
+
+Production requires `GOOGLE_AGENT_API_KEY`, `GOOGLE_AUTH_CLIENT_ID`, and a cryptographically random `VIDEO_STORY_SESSION_SECRET` of at least 32 characters in the server environment. `AUTH_GOOGLE_ID` and `AUTH_SECRET` are accepted as compatibility names when sharing the existing Villager Publishing auth configuration. `GOOGLE_WORKSPACE_DOMAIN` defaults to `villagerpublishing.com`. Configure the editor's deployed origin as an authorized JavaScript origin for the Google OAuth web client; add the local origin separately when testing sign-in on localhost. The `/apikeys` page is a browser-local operator reference and does not configure the deployed server; keep the production API key and session secret in the server's environment settings. This video drafting code currently calls the Gemini API directly; it is not yet a deployed Managed Agent on Agent Platform.
+
+The page uses the official Google Identity Services button. The server verifies the returned Google ID token, its audience, issuer, signature, expiry, `email_verified` claim, and exact Workspace `hd` claim before issuing an eight-hour HttpOnly, SameSite session cookie. The browser never receives an OAuth client secret, AI key, or reusable editor token. Public embeds remain viewable without signing in; editors should open `/video/embed` directly when authenticating because browsers can restrict cookies inside cross-site iframes.
+
+`GOOGLE_AGENT_MODEL` optionally overrides the default model. `VIDEO_STORY_ALLOWED_HOSTS` is a comma-separated allowlist for MP4 hosts and defaults to `storage.googleapis.com`. The service reads a maximum 50 MB MP4, uploads it through Google's Files API, removes that temporary AI file after generation, and exposes `GET /api/video-story` and `GET /api/video-story-auth` as key-free readiness checks that never report credential values.
+
+The prompt forbids invented names, places, dates, event results, crowd counts, quotes, or motives. The interface labels every response `AI DRAFT` and keeps verification questions beside the copy controls. Editors still need source confirmation and normal editorial approval before using the text.
+
 ## Editorial handoff and publication
 
 1. Paul uploads originals to the existing editorial Drive handoff. Collaborators review/edit there.

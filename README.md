@@ -31,7 +31,7 @@ The new `/mcp` endpoint provides reviewed public context only; it does not activ
 | `/network` | `network.html` | ✅ Live | Network HQ — server IP, 6 property cards, 3CX phone system |
 | `/docs` | `docs.html` | ✅ Live | Documentation Hub — bulk import, NotebookLM queue, Notion sync |
 | `/newsletter` | `newsletter.html` | ✅ Live | Newsletter Studio — WRC/Villager publication modes, 6-step designer, 3 templates, Sendy API |
-| `/apistore` | `apistore.html` | ✅ Live | API Vault — browser-local key reference and scoped one-key MCP handoff |
+| `/apistore`, `/apikeys` | `apistore.html` | `/apistore` live; `/apikeys` pending deployment | API Vault — browser-local key reference and scoped one-key MCP handoff; `/apikeys` is an alias |
 | `/learn` | `learn.html` | ✅ Live | SATCO Academy — 72 flash cards, XP system, 9 levels, 18 badges |
 | `/linear` | `linear.html` | ✅ Live | Linear integration — live issues, cycles, projects, quick-create |
 | `/#ai-studio` | `index.html` | ✅ Live | Google AI Studio project launch board for Watermark Remix, Flerish Studio, Watermark Tracker, VDJ MIDI, MyAppStore, and Live Intelligence |

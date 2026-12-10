@@ -5,6 +5,10 @@
   "buildCommand": "npm run build",
   "outputDirectory": ".",
   "functions": {
+    "api/video-story.js": {
+      "includeFiles": "data/video-feed.json",
+      "maxDuration": 120
+    },
     "api/*.js": {
       "includeFiles": "data/{codex/**,video-feed.json}"
     }
@@ -57,6 +61,10 @@
     }
   ],
   "rewrites": [
+    {
+      "source": "/apikeys",
+      "destination": "/apistore.html"
+    },
     {
       "source": "/video",
       "destination": "/video/index.html"
