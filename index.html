@@ -1840,7 +1840,7 @@ body.satcom-gated #satcom-entry-gate {
             <span class="nav-label">Owned Assets</span>
             <span class="nav-badge new">SATCOM</span>
           </div>
-          <div class="nav-item" onclick="openExternal('http://127.0.0.1:8094/auth')">
+          <div class="nav-item" onclick="openExternal('https://mac-studio.tailf9054.ts.net:8094/auth')">
             <span class="nav-icon">O</span>
             <span class="nav-label">Open WebUI Login</span>
           </div>
@@ -1967,7 +1967,7 @@ body.satcom-gated #satcom-entry-gate {
             </span>
             <span class="asset-health-code" data-asset-code>LINK</span>
           </a>
-          <a class="asset-health pending" data-asset-id="hermes" href="/console/api/hermes/health" target="_blank" rel="noopener">
+          <a class="asset-health pending" data-asset-id="hermes" href="https://mac-studio.tailf9054.ts.net:8793/health" target="_blank" rel="noopener">
             <span class="asset-dot"></span>
             <span class="asset-health-main">
               <span class="asset-health-label">Bridge (admin only)</span>
@@ -1975,7 +1975,7 @@ body.satcom-gated #satcom-entry-gate {
             </span>
             <span class="asset-health-code" data-asset-code>...</span>
           </a>
-          <a class="asset-health pending" data-asset-id="models" href="/console/api/hermes/models" target="_blank" rel="noopener">
+          <a class="asset-health pending" data-asset-id="models" href="https://mac-studio.tailf9054.ts.net:8793/models" target="_blank" rel="noopener">
             <span class="asset-dot"></span>
             <span class="asset-health-main">
               <span class="asset-health-label">Model Route (admin)</span>
@@ -1995,14 +1995,6 @@ body.satcom-gated #satcom-entry-gate {
             <span class="asset-dot"></span>
             <span class="asset-health-main">
               <span class="asset-health-label">Browser Harness</span>
-              <span class="asset-health-detail" data-asset-detail>local only</span>
-            </span>
-            <span class="asset-health-code" data-asset-code>LOCAL</span>
-          </a>
-          <a class="asset-health pending" data-asset-id="local-bridge" href="http://127.0.0.1:8786/" target="_blank" rel="noopener">
-            <span class="asset-dot"></span>
-            <span class="asset-health-main">
-              <span class="asset-health-label">Local Bridge</span>
               <span class="asset-health-detail" data-asset-detail>local only</span>
             </span>
             <span class="asset-health-code" data-asset-code>LOCAL</span>
@@ -2467,7 +2459,7 @@ body.satcom-gated #satcom-entry-gate {
             <div class="card-actions">
               <button class="card-btn primary" onclick="event.stopPropagation(); window.location.href='/co-sportsbook-bonuses'">Open Board</button>
               <button class="card-btn" onclick="event.stopPropagation(); window.open('/data/co-sportsbook-bonuses.json','_blank')">JSON</button>
-              <button class="card-btn" onclick="event.stopPropagation(); window.location.href='/cg-campaign-kit/'">CG Kit</button>
+              <button class="card-btn" onclick="event.stopPropagation(); window.open('/cg-campaign-kit/manifest.json','_blank')">CG Kit</button>
             </div>
           </div>
         </div>
@@ -3091,13 +3083,12 @@ body.satcom-gated #satcom-entry-gate {
             <div class="card-actions">
               <button class="card-btn primary" onclick="event.stopPropagation(); window.location.href='/codex#operators'">Astra / Fallbacks</button>
               <button class="card-btn" onclick="checkHermesBridge()">Bridge Health</button>
-              <button class="card-btn" onclick="event.stopPropagation(); window.open('http://127.0.0.1:8793/health','_blank')">⚡ Local Health</button>
-              <button class="card-btn" onclick="event.stopPropagation(); window.open('http://127.0.0.1:8094/auth','_blank')">Open WebUI</button>
-              <button class="card-btn" onclick="event.stopPropagation(); window.open('http://127.0.0.1:8094/workspace/knowledge/7c336629-c94b-468c-b7fc-37affea32728','_blank')">Hermes Codex</button>
+              <button class="card-btn" onclick="event.stopPropagation(); window.open('https://mac-studio.tailf9054.ts.net:8793/health','_blank')">⚡ Local Health</button>
+              <button class="card-btn" onclick="event.stopPropagation(); window.open('https://mac-studio.tailf9054.ts.net:8094/auth','_blank')">Open WebUI</button>
+              <button class="card-btn" onclick="event.stopPropagation(); window.open('https://mac-studio.tailf9054.ts.net:8094/workspace/knowledge/7c336629-c94b-468c-b7fc-37affea32728','_blank')">Hermes Codex</button>
               <button class="card-btn" onclick="event.stopPropagation(); window.open('http://127.0.0.1:9119','_blank')">Agent Dashboard</button>
               <button class="card-btn" onclick="event.stopPropagation(); window.open('http://127.0.0.1:9119/sessions','_blank')">History</button>
               <button class="card-btn" onclick="event.stopPropagation(); navTo('brains')">Briefs / Jobs</button>
-              <button class="card-btn" onclick="event.stopPropagation(); window.open('http://127.0.0.1:8786/','_blank')">Local WebUI</button>
             </div>
           </div>
         </div>
@@ -3170,7 +3161,7 @@ body.satcom-gated #satcom-entry-gate {
           <div class="admin-launch-desc">Optional local fallback surface for briefs, prompt packets, model routing notes, and bridge health checks.</div>
           <div class="admin-launch-url">Local WebUI · 8793 bridge · 9119 dashboard</div>
         </a>
-        <a class="admin-launch" style="--admin-color:var(--c-hermes);" href="http://127.0.0.1:8094/auth" target="_blank" rel="noopener">
+        <a class="admin-launch" style="--admin-color:var(--c-hermes);" href="https://mac-studio.tailf9054.ts.net:8094/auth" target="_blank" rel="noopener">
           <div class="admin-launch-top">
             <div class="admin-launch-title">Open WebUI Login</div>
             <span class="admin-launch-tag">Knowledge</span>
@@ -3739,21 +3730,21 @@ body.satcom-gated #satcom-entry-gate {
             <div class="admin-launch-desc">Local fallback links for prompt packets, Open WebUI, bridge checks, and history. GPT-6 Astra in Codex is the primary operator.</div>
             <div class="admin-launch-url">Local WebUI · bridge health · history</div>
           </a>
-          <a class="admin-launch" style="--admin-color:var(--c-hermes);" href="http://127.0.0.1:8094/auth" target="_blank" rel="noopener">
+          <a class="admin-launch" style="--admin-color:var(--c-hermes);" href="https://mac-studio.tailf9054.ts.net:8094/auth" target="_blank" rel="noopener">
             <div class="admin-launch-top">
               <div class="admin-launch-title">Open WebUI Login</div>
               <span class="admin-launch-tag">Local</span>
             </div>
             <div class="admin-launch-desc">Login for Hermes Kit Build Mode, file upload, model selection, and the Hermes Codex knowledge base.</div>
-            <div class="admin-launch-url">http://127.0.0.1:8094/auth</div>
+            <div class="admin-launch-url">https://mac-studio.tailf9054.ts.net:8094/auth</div>
           </a>
-          <a class="admin-launch" style="--admin-color:var(--c-hermes);" href="/console/api/hermes/health" target="_blank" rel="noopener">
+          <a class="admin-launch" style="--admin-color:var(--c-hermes);" href="https://mac-studio.tailf9054.ts.net:8793/health" target="_blank" rel="noopener">
             <div class="admin-launch-top">
               <div class="admin-launch-title">Hermes Crew Bridge</div>
               <span class="admin-launch-tag">Health</span>
             </div>
             <div class="admin-launch-desc">Bridge health check only. Do not treat same-origin SATCOM chat as the dependable execution lane.</div>
-            <div class="admin-launch-url">/console/api/hermes/health</div>
+            <div class="admin-launch-url">https://mac-studio.tailf9054.ts.net:8793/health</div>
           </a>
           <a class="admin-launch" style="--admin-color:var(--c-network);" href="https://admin.conews.press/console/kanban" target="_blank" rel="noopener">
             <div class="admin-launch-top">
@@ -3854,21 +3845,13 @@ body.satcom-gated #satcom-entry-gate {
                   <button class="admin-launch-action" type="button" onclick="copyGrokCliCommand()">Copy Grok TUI</button>
                 </div>
               </div>
-              <a class="admin-launch" style="--admin-color:var(--c-hermes);" href="http://127.0.0.1:8094/auth" target="_blank" rel="noopener">
+              <a class="admin-launch" style="--admin-color:var(--c-hermes);" href="https://mac-studio.tailf9054.ts.net:8094/auth" target="_blank" rel="noopener">
                 <div class="admin-launch-top">
                   <div class="admin-launch-title">Open WebUI</div>
                   <span class="admin-launch-tag">Multi-Model</span>
                 </div>
                 <div class="admin-launch-desc">Your local chat hub — Gemini, Perplexity, private LLM, Docker models, and other API keys you configured. Mac localhost only.</div>
-                <div class="admin-launch-url">http://127.0.0.1:8094/auth</div>
-              </a>
-              <a class="admin-launch" style="--admin-color:var(--c-hermes);" href="http://127.0.0.1:8786" target="_blank" rel="noopener">
-                <div class="admin-launch-top">
-                  <div class="admin-launch-title">Hermes WebUI</div>
-                  <span class="admin-launch-tag">Editorial</span>
-                </div>
-                <div class="admin-launch-desc">Deadline drafting on local Ollama — qwen36-35b-a3b-satcom, hermes3. No cloud wait. Bridge at :8793.</div>
-                <div class="admin-launch-url">http://127.0.0.1:8786</div>
+                <div class="admin-launch-url">https://mac-studio.tailf9054.ts.net:8094/auth</div>
               </a>
               <div class="admin-launch admin-launch-panel" style="--admin-color:var(--c-grok);">
                 <div class="admin-launch-top">
@@ -4306,15 +4289,15 @@ body.satcom-gated #satcom-entry-gate {
                   <div class="module-actions">
                     <button class="module-btn primary" onclick="runHermesCrew()">Run Crew</button>
                     <button class="module-btn" onclick="loadHermesJobs()">Refresh Jobs</button>
-                    <button class="module-btn" onclick="window.open('/console/api/hermes/health','_blank')">Bridge Health</button>
+                    <button class="module-btn" onclick="window.open('https://mac-studio.tailf9054.ts.net:8793/health','_blank')">Bridge Health</button>
                   </div>
                 </div>
 
                 <div class="hermes-endpoint-strip">
                   <button class="mini-btn ok" onclick="navTo('grok')">Grok</button>
-                  <button class="mini-btn" onclick="window.open('/console/api/hermes/health','_blank')">Health</button>
+                  <button class="mini-btn" onclick="window.open('https://mac-studio.tailf9054.ts.net:8793/health','_blank')">Health</button>
                   <button class="mini-btn" onclick="window.open('https://admin.conews.press/console/kanban','_blank')">Kanban</button>
-                  <button class="mini-btn" onclick="window.open('/console/api/hermes/models','_blank')">Models</button>
+                  <button class="mini-btn" onclick="window.open('https://mac-studio.tailf9054.ts.net:8793/models','_blank')">Models</button>
                 </div>
               </div>
               <div class="module-panel">
@@ -4707,7 +4690,7 @@ const WEEKLY_PROGRESS_API_URL = 'http://127.0.0.1:8080';
 const WEEKLY_PROGRESS_API_FALLBACK_URL = 'http://127.0.0.1:8180';
 const XAI_CONSOLE_URL = 'https://console.x.ai/';
 const XAI_DOCS_URL = 'https://docs.x.ai/overview';
-const OPEN_WEBUI_URL = 'http://127.0.0.1:8094/auth';
+const OPEN_WEBUI_URL = 'https://mac-studio.tailf9054.ts.net:8094/auth';
 const HERMES_WEBUI_URL = 'http://127.0.0.1:8786';
 const GROK_BUILD_URL = 'https://x.ai/news/grok-build-0-1';
 const CODEX_WORKSPACE_PATH = 'Select the intended local repository';
@@ -4839,7 +4822,7 @@ function openHermesWebUi() {
 async function checkHermesBridge() {
   toast('Checking Hermes bridge…');
   try {
-    const res = await fetch('/console/api/hermes/health', { cache: 'no-store' });
+    const res = await fetch('https://mac-studio.tailf9054.ts.net:8793/health', { cache: 'no-store' });
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     const data = await res.json();
     if (data.ollama_reachable) {
@@ -4882,8 +4865,8 @@ const OWNED_ASSET_CHECKS = [
   { id: 'book', label: 'Le Grand Book', url: '/le-grand-book', mode: 'fetch' },
   { id: 'computer-article', label: 'Computer / Aperture', url: '/computer-aperture-amd', mode: 'fetch' },
   { id: 'kanban', label: 'Kanban Ops', url: 'https://admin.conews.press/console/kanban', mode: 'link' },
-  { id: 'hermes', label: 'Bridge (admin only)', url: '/console/api/hermes/health', mode: 'fetch' },
-  { id: 'models', label: 'Model Route (admin)', url: '/console/api/hermes/models', mode: 'fetch' },
+  { id: 'hermes', label: 'Bridge (admin only)', url: 'https://mac-studio.tailf9054.ts.net:8793/health', mode: 'fetch' },
+  { id: 'models', label: 'Model Route (admin)', url: 'https://mac-studio.tailf9054.ts.net:8793/models', mode: 'fetch' },
   { id: 'rollout', label: 'Rollout Monitor', url: '/data/conews-satcom-progress-monitor.json', mode: 'fetch' },
   { id: 'browser', label: 'Browser Harness', url: 'http://127.0.0.1:9119/sessions', mode: 'local' },
   { id: 'local-bridge', label: 'Local Bridge', url: 'http://127.0.0.1:8786/', mode: 'local' }
@@ -6328,7 +6311,7 @@ function isHermesLocalHost() {
   return localHosts.has(window.location.hostname) || window.location.protocol === 'file:';
 }
 
-const HERMES_CREW_BASE = isHermesLocalHost() ? 'http://127.0.0.1:8793' : '/console/api/hermes';
+const HERMES_CREW_BASE = isHermesLocalHost() ? 'http://127.0.0.1:8793' : 'https://mac-studio.tailf9054.ts.net:8793';
 const HERMES_CHAT_KEY = 'copress_hermes_chat_messages_v1';
 const HERMES_ACTIVITY_KEY = 'copress_hermes_activity_v1';
 const HERMES_AGENT_KEY = 'copress_hermes_active_agent_v1';
