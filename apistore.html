@@ -246,7 +246,7 @@ body{font-family:'DM Sans',system-ui,sans-serif;background:var(--warm-white);col
       <p>Service catalog and credential migration status. New credentials go to the approved server secret store. Existing browser entries remain untouched until an approved migration; this page no longer loads their values.</p>
     </div>
     <div class="cta">
-      <button class="btn btn-gold" onclick="showMCP()">⚡ Setup MCP Bridge</button>
+      <button class="btn btn-gold" onclick="showMCP()">View MCP setup</button>
     </div>
   </div>
 
@@ -345,13 +345,13 @@ body{font-family:'DM Sans',system-ui,sans-serif;background:var(--warm-white);col
       </div>
       <div class="mcp-tool" onclick="copyMCPConfig('vercel')">
         <div class="tool-icon">▲</div>
-        <h4>Vercel Env Push</h4>
+        <h4>Vercel setup example</h4>
         <p>Copy example commands; no settings change here</p>
       </div>
       <div class="mcp-tool" onclick="copyMCPConfig('env')">
         <div class="tool-icon">📄</div>
-        <h4>Export .env</h4>
-        <p>Copy an export planning note; no file is created</p>
+        <h4>Secret store reminder</h4>
+        <p>Copy the approved migration reminder; no file is created</p>
       </div>
     </div>
   </div>
@@ -443,7 +443,7 @@ body{font-family:'DM Sans',system-ui,sans-serif;background:var(--warm-white);col
 // ── DEFAULT API REGISTRY ──────────────────────────────────────────────────
 const DEFAULT_APIS = [
   // AI
-  { id:'gemini', name:'Aiace / Gemini', cat:'ai', icon:'🧠', color:'#1a73e8', desc:'Google/Aiace API-key lane for Gemini generation. Production uses GOOGLE_AGENT_API_KEY in env; this vault copy is browser-local operator reference only.', fields:[{label:'API Key',key:'GOOGLE_AGENT_API_KEY',ph:'AIza...'}], required:'required', inject:['editorial','marketing','newsletter'] },
+  { id:'gemini', name:'Aiace / Gemini', cat:'ai', icon:'🧠', color:'#1a73e8', desc:'Google/Aiace API-key lane for Gemini generation. Configure the runtime through the approved server secret store; connection unverified here.', fields:[{label:'API Key',key:'GOOGLE_AGENT_API_KEY',ph:'AIza...'}], required:'required', inject:['editorial','marketing','newsletter'] },
   { id:'ollama', name:'Ollama / Hermes', cat:'ai', icon:'🤖', color:'#2d4a2d', desc:'Local LLM server. Hermes3:70b runs on your Mac. No cloud, no cost, no data leaving your machine.', fields:[{label:'Base URL',key:'OLLAMA_BASE_URL',ph:'http://localhost:11434'}], required:'hardwired', inject:['all'] },
   { id:'openai', name:'OpenAI', cat:'ai', icon:'⬛', color:'#10a37f', desc:'GPT-4o fallback. Optional — Gemini covers most use cases for free.', fields:[{label:'API Key',key:'OPENAI_API_KEY',ph:'sk-...'}], required:'optional', inject:[] },
   // Data
@@ -461,7 +461,7 @@ const DEFAULT_APIS = [
   { id:'apify', name:'Apify', cat:'scraping', icon:'🕷', color:'#ff7b00', desc:'Web scraping platform. Google Maps scraper for business import. 5 free actor runs/month on free tier.', fields:[{label:'API Token',key:'APIFY_API_TOKEN',ph:'apify_api_...'}], required:'required', inject:['shoplocal'] },
   // Infra
   { id:'cloudflare', name:'Cloudflare', cat:'infra', icon:'🟠', color:'#f6821f', desc:'DNS management for conews.press. Scoped to that zone only — NOT 5280.menu.', fields:[{label:'API Token',key:'CF_API_TOKEN',ph:'...'},{label:'Zone ID (conews.press)',key:'CF_ZONE_ID',ph:'6f90b56a...'}], required:'hardwired', inject:['citysites'] },
-  { id:'vercel', name:'Vercel', cat:'infra', icon:'▲', color:'#000', desc:'Hosting for codex-admin, copress-dashboard. Push env vars directly from vault.', fields:[{label:'Token',key:'VERCEL_TOKEN',ph:'...'},{label:'Team ID',key:'VERCEL_TEAM_ID',ph:'patrick-sweeneys-projects-...'}], required:'optional', inject:[] },
+  { id:'vercel', name:'Vercel', cat:'infra', icon:'▲', color:'#000', desc:'Build previews for Codex Admin and SATCOM source. The SATCOM operator runtime is on Ace Mac Studio; connection unverified here.', fields:[{label:'Token',key:'VERCEL_TOKEN',ph:'...'},{label:'Team ID',key:'VERCEL_TEAM_ID',ph:'patrick-sweeneys-projects-...'}], required:'optional', inject:[] },
 ];
 
 // ── STATE ─────────────────────────────────────────────────────────────────
@@ -834,8 +834,8 @@ const MCP_CONFIGS = {
   claude: `# Add to Claude Code settings (~/.claude/settings.json):\n{\n  "mcpServers": {\n    "api-vault": {\n      "command": "node",\n      "args": ["/Users/Ace/Codex/apps/api-vault-mcp/index.js"],\n      "env": { "VAULT_PATH": "/Users/Ace/.api-vault/keys.enc" }\n    }\n  }\n}\n\n# Health: curl http://127.0.0.1:3579/health\n# Then in any Claude/Hermes session:\n# "request SENDY_API_KEY for newsletter send test" -> operator-approved single-key handoff\n# "request GOOGLE_PLACES_KEY for Shop Local import" -> one service, one task\n# Bulk "all keys" export is intentionally blocked for agent use.`,
   cursor: `# Cursor .cursor/mcp.json:\n{\n  "mcpServers": {\n    "api-vault": {\n      "command": "node",\n      "args": ["/Users/Ace/Codex/apps/api-vault-mcp/index.js"],\n      "env": { "VAULT_PATH": "/Users/Ace/.api-vault/keys.enc" }\n    }\n  }\n}`,
   n8n: `# HTTP Request node, local Mac:\n# GET http://127.0.0.1:3579/vault/key/SENDY_API_KEY?reason=newsletter-send-test\n#\n# HTTP Request node, Docker/Open WebUI-style network:\n# POST http://host.docker.internal:3579/vault/request\n# Body: {"service":"SENDY_API_KEY","reason":"newsletter send test for one approved recipient"}\n#\n# No bulk /vault/keys endpoint for agent workflows.`,
-  vercel: `# Push selected keys to Vercel:\nnpx vercel env add GOOGLE_AGENT_API_KEY production < vault_export_aiace.txt\n# Add only the env vars required by the current deploy.`,
-  env: `# Export selected .env values from vault:\n# Use only for local operator handoff, never commit.\n# File: .env.vault-export-${new Date().toISOString().slice(0,10)}`
+  vercel: `# Vercel preview configuration requires a reviewed deployment plan.\n# Add only approved values through the server secret store.\n# This catalog does not move credentials or change project settings.`,
+  env: `# Keep credentials in the approved secret store.\n# This catalog does not export values or create .env files.\n# Request a reviewed migration before changing a deployment.`
 };
 
 function copyMCPConfig(tool) {
