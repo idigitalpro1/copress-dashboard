@@ -3262,87 +3262,7 @@ body.satcom-gated #satcom-entry-gate {
         </div>
       </div>
 
-      <!-- API Config -->
-      <div class="api-panel">
-        <div class="api-panel-header" id="api-toggle">
-          <span class="api-panel-icon">⚙</span>
-          <span class="api-panel-title">API Keys &amp; Integrations</span>
-          <span class="api-panel-chevron">▾</span>
-        </div>
-        <div class="api-panel-body" id="api-body">
-          <div class="api-fields">
-            <div class="api-field">
-              <label>Google Places API Key</label>
-              <div class="api-field-wrap">
-                <input type="password" id="key-google" placeholder="AIza..." data-key="google_places">
-                <button class="show-toggle" onclick="toggleShow('key-google', this)">👁</button>
-              </div>
-            </div>
-            <div class="api-field">
-              <label>Apify API Token</label>
-              <div class="api-field-wrap">
-                <input type="password" id="key-apify" placeholder="apify_api_..." data-key="apify_token">
-                <button class="show-toggle" onclick="toggleShow('key-apify', this)">👁</button>
-              </div>
-            </div>
-            <div class="api-field">
-              <label>Aiace / Gemini API Key</label>
-              <div class="api-field-wrap">
-                <input type="password" id="key-gemini" placeholder="AIza..." data-key="gemini_key">
-                <button class="show-toggle" onclick="toggleShow('key-gemini', this)">👁</button>
-              </div>
-            </div>
-            <div class="api-field">
-              <label>Supabase URL</label>
-              <div class="api-field-wrap">
-                <input type="password" id="key-supa-url" placeholder="https://xxx.supabase.co" data-key="supabase_url">
-                <button class="show-toggle" onclick="toggleShow('key-supa-url', this)">👁</button>
-              </div>
-            </div>
-            <div class="api-field">
-              <label>Supabase Anon Key</label>
-              <div class="api-field-wrap">
-                <input type="password" id="key-supa-anon" placeholder="sb_publishable_..." data-key="supabase_anon">
-                <button class="show-toggle" onclick="toggleShow('key-supa-anon', this)">👁</button>
-              </div>
-            </div>
-            <div class="api-field">
-              <label>Sendy URL</label>
-              <div class="api-field-wrap">
-                <input type="password" id="key-sendy-url" placeholder="https://sendy.yourdomain.com" data-key="sendy_url">
-                <button class="show-toggle" onclick="toggleShow('key-sendy-url', this)">👁</button>
-              </div>
-            </div>
-            <div class="api-field">
-              <label>Sendy API Key</label>
-              <div class="api-field-wrap">
-                <input type="password" id="key-sendy" placeholder="your-sendy-key" data-key="sendy_key">
-                <button class="show-toggle" onclick="toggleShow('key-sendy', this)">👁</button>
-              </div>
-            </div>
-            <div class="api-field">
-              <label>Sendy List ID</label>
-              <div class="api-field-wrap">
-                <input type="password" id="key-sendy-list" placeholder="primary list id" data-key="sendy_list_id">
-                <button class="show-toggle" onclick="toggleShow('key-sendy-list', this)">👁</button>
-              </div>
-            </div>
-            <div class="api-field">
-              <label>Stripe Secret Key</label>
-              <div class="api-field-wrap">
-                <input type="password" id="key-stripe" placeholder="sk_live_..." data-key="stripe_secret">
-                <button class="show-toggle" onclick="toggleShow('key-stripe', this)">👁</button>
-              </div>
-            </div>
-          </div>
-          <div class="api-footer">
-            <button class="api-save-btn" onclick="saveKeys()">Save All Keys</button>
-            <span class="api-note">🔒 Stored in your browser only — never transmitted</span>
-          </div>
-        </div>
-      </div>
-
-    </div><!-- /dashboard view -->
+      </div><!-- /dashboard view -->
 
     <!-- ══ Module Placeholder Views ══════════════════════════════ -->
 
@@ -5021,20 +4941,6 @@ async function copyM365Callback() {
 hydrateSatcomGate();
 
 // ── API Panel ──────────────────────────────────────────────────────
-const apiToggle = document.getElementById('api-toggle');
-const apiBody   = document.getElementById('api-body');
-apiToggle.addEventListener('click', () => {
-  const open = apiBody.classList.toggle('open');
-  apiToggle.classList.toggle('open', open);
-});
-
-function toggleShow(id, btn) {
-  const input = document.getElementById(id);
-  input.type = input.type === 'password' ? 'text' : 'password';
-  btn.textContent = input.type === 'password' ? '👁' : '🙈';
-}
-
-// ── API Keys ───────────────────────────────────────────────────────
 const KEY_PREFIX = 'copress_api_';
 let sendyCheck = null;
 let supabaseCheck = null;
@@ -5062,25 +4968,6 @@ function applyStatusDot(id, input) {
   dot.classList.remove('live', 'stored', 'unavailable');
   if (state) dot.classList.add(state);
   dot.title = operatingApi().dotTitle(state);
-}
-
-function saveKeys() {
-  document.querySelectorAll('.api-field input').forEach(input => {
-    if (input.value.trim()) {
-      localStorage.setItem(KEY_PREFIX + input.dataset.key, input.value.trim());
-      input.classList.add('saved');
-    }
-  });
-  updateStatusDots();
-  refreshModuleStatus();
-  toast('✓ API keys saved to local storage');
-}
-
-function loadKeys() {
-  document.querySelectorAll('.api-field input').forEach(input => {
-    const val = localStorage.getItem(KEY_PREFIX + input.dataset.key);
-    if (val) { input.value = val; input.classList.add('saved'); }
-  });
 }
 
 function updateStatusDots() {
@@ -5131,56 +5018,8 @@ function escapeHTML(value) {
   }[ch]));
 }
 
-async function loadSendySubscriberCount() {
-  const sendyUrl = readVaultValue('sendy_url', 'SENDY_URL').replace(/\/+$/, '');
-  const apiKey = readVaultValue('sendy_key', 'SENDY_API_KEY');
-  const listIds = [
-    readVaultValue('sendy_list_id', 'SENDY_LIST_ID'),
-    readVaultValue('sendy_list_paid', 'SENDY_LIST_PAID'),
-    readVaultValue('sendy_list_editorial', 'SENDY_LIST_EDITORIAL'),
-    readVaultValue('sendy_list_marketing', 'SENDY_LIST_MARKETING'),
-    readVaultValue('sendy_list_sales', 'SENDY_LIST_SALES'),
-  ].filter(Boolean);
-  const uniqueListIds = [...new Set(listIds)];
-
-  if (!sendyUrl || !apiKey || uniqueListIds.length === 0) {
-    sendyCheck = null;
-    setText('live-subscribers', '—');
-    setLed('marketing-led', apiKey ? 'warn' : '');
-    refreshModuleStatus();
-    updateStatusDots();
-    return;
-  }
-
-  try {
-    let total = 0;
-    for (const listId of uniqueListIds) {
-      const body = new URLSearchParams({ api_key: apiKey, list_id: listId });
-      const res = await fetch(`${sendyUrl}/api/subscribers/active-subscriber-count.php`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-        body,
-      });
-      if (!res.ok) throw new Error(`Sendy ${res.status}`);
-      const raw = (await res.text()).trim();
-      const count = Number(raw.replace(/,/g, ''));
-      if (!Number.isFinite(count)) throw new Error('Sendy count was not numeric');
-      total += count;
-    }
-    sendyCheck = { ok: true, checkedAt: new Date().toISOString(), count: total };
-    setText('live-subscribers', operatingApi().subscriberText(total));
-    setLed('marketing-led', 'ok');
-  } catch (err) {
-    console.warn('Sendy count unavailable', err);
-    sendyCheck = { ok: false, checkedAt: new Date().toISOString() };
-    setText('live-subscribers', '—');
-    setLed('marketing-led', 'warn');
-  }
-  refreshModuleStatus();
-  updateStatusDots();
-}
-
-async function loadSupabaseArticleCounts() {
+async function loadSendySubscriberCount() { sendyCheck = null; setText('live-subscribers', '—'); setLed('marketing-led', ''); refreshModuleStatus(); updateStatusDots(); }
+	async function loadSupabaseArticleCounts() {
   const supabaseUrl = readVaultValue('supabase_url', 'SUPABASE_URL').replace(/\/+$/, '');
   const anonKey = readVaultValue('supabase_anon', 'SUPABASE_ANON_KEY');
   if (!supabaseUrl || !anonKey) {
@@ -7428,7 +7267,6 @@ loadHermesActivity();
 renderHermesOperatorState();
 renderHermesChat();
 renderHermesActivity();
-loadKeys();
 updateStatusDots();
 refreshOwnedAssets();
 refreshRolloutTrackers();
