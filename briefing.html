@@ -61,9 +61,9 @@ body{background:var(--bg);color:#ccc;font-family:'Libre Baskerville',Georgia,ser
       <div class="panel" style="margin-bottom:16px;">
         <div class="panel-hd">Overview</div>
         <div class="panel-bd">
-          <div class="stat-row"><span class="stat-lbl">Delivery</span><span class="stat-val">bsween1@aol.com</span></div>
-          <div class="stat-row"><span class="stat-lbl">CC</span><span class="stat-val" style="font-size:11px;">gerri@villagerpublishing.com</span></div>
-          <div class="stat-row"><span class="stat-lbl">Schedule</span><span class="stat-val">Mon 8:00 AM MT</span></div>
+          <div class="stat-row"><span class="stat-lbl">Planned delivery</span><span class="stat-val">bsween1@aol.com</span></div>
+          <div class="stat-row"><span class="stat-lbl">Planned CC</span><span class="stat-val" style="font-size:11px;">gerri@villagerpublishing.com</span></div>
+          <div class="stat-row"><span class="stat-lbl">Target time</span><span class="stat-val">Mon 8:00 AM MT</span></div>
           <div class="stat-row"><span class="stat-lbl">Invoiced</span><span class="stat-val" id="ov-invoiced">—</span></div>
           <div class="stat-row"><span class="stat-lbl">Paid</span><span class="stat-val ok" id="ov-paid">—</span></div>
           <div class="stat-row"><span class="stat-lbl">Overdue</span><span class="stat-val bad" id="ov-overdue">—</span></div>
@@ -73,7 +73,7 @@ body{background:var(--bg);color:#ccc;font-family:'Libre Baskerville',Georgia,ser
           <button class="btn outline" onclick="exportHTML()">Export HTML</button>
           <button class="btn outline" onclick="openBillingApp()">Open Billing App</button>
           <button class="btn outline" onclick="openInvoiceManagerReports()">WRC Invoice Manager Reports</button>
-          <p class="status" id="status">Canonical billing/QB/Stripe admin: billing.conews.press. WRC invoice PDF/client reports: invoicemanager.weeklyregistercall.com. Editorial and subscriber counts use API Vault keys.</p>
+          <p class="status" id="status">Billing and invoice reports have separate owning systems. Financial, editorial, and subscriber figures are unverified until those systems are connected.</p>
         </div>
       </div>
       <div class="panel">
@@ -116,16 +116,8 @@ const BILLING_APP = 'https://billing.conews.press';
 const INVOICE_MANAGER = 'https://invoicemanager.weeklyregistercall.com';
 let latestHTML = '';
 
-function readVault(key, envKey) {
-  try {
-    const vault = JSON.parse(localStorage.getItem('copress_api_vault') || '{}');
-    if (vault[key]) return vault[key];
-  } catch {}
-  return localStorage.getItem(key) || '';
-}
-
-function fmt(n) { return '$' + Number(n || 0).toFixed(2); }
-function fmtNum(n) { return Number(n || 0).toLocaleString(); }
+function fmt(n) { return typeof n === 'number' && Number.isFinite(n) ? '$' + n.toFixed(2) : '—'; }
+function fmtNum(n) { return typeof n === 'number' && Number.isFinite(n) ? n.toLocaleString() : '—'; }
 function dateStr(d) {
   return new Date(d).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
 }
@@ -157,56 +149,18 @@ async function fetchSatcomHistory() {
 }
 
 async function fetchSupabasePosts() {
-  const url = readVault('supabase_url', 'SUPABASE_URL').replace(/\/+$/, '');
-  const key = readVault('supabase_anon', 'SUPABASE_ANON_KEY');
-  if (!url || !key) return { drafts: 0, published: 0, week: 0, stories: [], sports: [] };
-  const api = new URL(url + '/rest/v1/public_posts');
-  api.searchParams.set('site_key', 'eq.registercall');
-  api.searchParams.set('select', 'title,headline,status,category,tags,published_at,created_at');
-  api.searchParams.set('limit', '200');
-  api.searchParams.set('order', 'published_at.desc.nullslast,created_at.desc');
-  const res = await fetch(api, { headers: { apikey: key, Authorization: 'Bearer ' + key } });
-  if (!res.ok) throw new Error('Supabase ' + res.status);
-  const posts = await res.json();
-  const weekStart = new Date(); weekStart.setDate(weekStart.getDate() - 7);
-  const titleOf = p => p.title || p.headline || 'Untitled';
-  const statusOf = p => String(p.status || '').toLowerCase();
-  const stampOf = p => p.published_at || p.created_at;
-  return {
-    drafts: posts.filter(p => statusOf(p).includes('draft')).length,
-    published: posts.filter(p => statusOf(p).includes('publish')).length,
-    week: posts.filter(p => stampOf(p) && new Date(stampOf(p)) >= weekStart).length,
-    stories: posts.filter(p => statusOf(p).includes('publish')).slice(0, 8).map(p => ({ title: titleOf(p), at: stampOf(p) })),
-    sports: posts.filter(p => /sport|athlete|game/i.test(`${p.category} ${p.tags} ${titleOf(p)}`)).slice(0, 6).map(p => titleOf(p)),
-  };
+  return { drafts: null, published: null, week: null, stories: [], sports: [] };
 }
 
 async function fetchSendyCount() {
-  const sendyUrl = readVault('sendy_url', 'SENDY_URL').replace(/\/+$/, '');
-  const apiKey = readVault('sendy_key', 'SENDY_API_KEY');
-  const ids = [...new Set([
-    readVault('sendy_list_id', 'SENDY_LIST_ID'),
-    readVault('sendy_list_paid', 'SENDY_LIST_PAID'),
-    readVault('sendy_list_editorial', 'SENDY_LIST_EDITORIAL'),
-    readVault('sendy_list_marketing', 'SENDY_LIST_MARKETING'),
-  ].filter(Boolean))];
-  if (!sendyUrl || !apiKey || !ids.length) return 0;
-  let total = 0;
-  for (const listId of ids) {
-    const body = new URLSearchParams({ api_key: apiKey, list_id: listId });
-    const res = await fetch(sendyUrl + '/api/subscribers/active-subscriber-count.php', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body });
-    const raw = (await res.text()).trim().replace(/,/g, '');
-    const n = Number(raw);
-    if (Number.isFinite(n)) total += n;
-  }
-  return total;
+  return null;
 }
 
 function stubFinancial() {
   return {
-    totalInvoiced: 0, totalPaid: 0, totalOutstanding: 0, totalOverdue: 0,
-    stripeChargesTotal: 0, stripeChargesCount: 0, stripeBalance: 0,
-    overdueCount: 0, note: 'Connect Invoice Manager for live financials — server sends full report Monday 8 AM.',
+    totalInvoiced: null, totalPaid: null, totalOutstanding: null, totalOverdue: null,
+    stripeChargesTotal: null, stripeChargesCount: null, stripeBalance: null,
+    overdueCount: null, note: 'Financial figures are unverified until the owning billing and invoice systems are connected.',
   };
 }
 
@@ -229,10 +183,10 @@ function buildHTML(data) {
   const f = data.financial;
   const storyLi = data.stories.length
     ? data.stories.map(s => `<li style="margin:0 0 6px;color:#ddd;font-size:13px;">${s.title}${s.at ? ` <span style="color:#666;font-size:11px;">(${dateStr(s.at)})</span>` : ''}</li>`).join('')
-    : '<li style="color:#666;">No stories loaded — configure Supabase in API Vault</li>';
+    : '<li style="color:#666;">Editorial source not connected</li>';
   const sportsLi = data.sports.length
     ? data.sports.map(s => `<li style="margin:0 0 6px;color:#ddd;font-size:13px;">${s}</li>`).join('')
-    : '<li style="color:#666;">No sports stories this week</li>';
+    : '<li style="color:#666;">Sports source not connected</li>';
   const prospectRows = data.prospects.map(p =>
     `<tr><td style="padding:4px 8px 4px 0;color:#888;font-size:11px;">${p.rank}</td><td style="padding:4px 8px;color:#ddd;font-size:12px;">${p.brand}</td><td style="padding:4px 8px;color:#aaa;font-size:11px;">${p.priority}</td><td style="padding:4px 0;color:#999;font-size:11px;">${p.nextAction}</td></tr>`
   ).join('');
@@ -251,10 +205,10 @@ function buildHTML(data) {
 </tr></table></td></tr>
 <tr><td style="height:4px;background:linear-gradient(90deg,#2a4a18,#c8a43a,#8b1a1a,#1a2838);"></td></tr>
 <tr><td style="padding:20px 28px;"><div style="font-size:22px;font-weight:700;color:#fff;">Monday Executive Briefing</div><div style="font-size:12px;color:#888;margin-top:4px;">Week of ${data.weekLabel}</div><div style="font-size:11px;color:#666;margin-top:6px;font-style:italic;">Planning only — no unauthorized bulk sends.</div></td></tr>
-<tr><td style="padding:12px 28px;">${sectionHeader('Financial Results')}<table width="100%"><tr><td style="padding:6px 0;color:#aaa;">Invoiced</td><td style="text-align:right;color:#fff;font-weight:600;">${fmt(f.totalInvoiced)}</td></tr><tr><td style="padding:6px 0;color:#aaa;">Paid</td><td style="text-align:right;color:#4ade80;font-weight:600;">${fmt(f.totalPaid)}</td></tr><tr><td style="padding:6px 0;color:#aaa;">Overdue</td><td style="text-align:right;color:#f87171;font-weight:600;">${fmt(f.totalOverdue)}</td></tr><tr><td style="padding:6px 0;color:#aaa;">Stripe</td><td style="text-align:right;color:#fff;">${fmt(f.stripeChargesTotal)} (${f.stripeChargesCount} txns)</td></tr></table>${f.note ? `<p style="font-size:11px;color:#666;margin-top:8px;">${f.note}</p>` : ''}</td></tr>
+<tr><td style="padding:12px 28px;">${sectionHeader('Financial Results')}<table width="100%"><tr><td style="padding:6px 0;color:#aaa;">Invoiced</td><td style="text-align:right;color:#fff;font-weight:600;">${fmt(f.totalInvoiced)}</td></tr><tr><td style="padding:6px 0;color:#aaa;">Paid</td><td style="text-align:right;color:#4ade80;font-weight:600;">${fmt(f.totalPaid)}</td></tr><tr><td style="padding:6px 0;color:#aaa;">Overdue</td><td style="text-align:right;color:#f87171;font-weight:600;">${fmt(f.totalOverdue)}</td></tr><tr><td style="padding:6px 0;color:#aaa;">Stripe</td><td style="text-align:right;color:#fff;">${fmt(f.stripeChargesTotal)} (${fmtNum(f.stripeChargesCount)} txns)</td></tr></table>${f.note ? `<p style="font-size:11px;color:#666;margin-top:8px;">${f.note}</p>` : ''}</td></tr>
 <tr><td style="padding:16px 28px;">${sectionHeader('Local News')}<ul style="margin:0;padding-left:18px;">${storyLi}</ul></td></tr>
 <tr><td style="padding:16px 28px;">${sectionHeader('Weekly Sports')}<ul style="margin:0;padding-left:18px;">${sportsLi}</ul></td></tr>
-<tr><td style="padding:16px 28px;">${sectionHeader('SEO & Audience')}<table width="100%"><tr><td style="padding:6px 0;color:#aaa;">Published (7d)</td><td style="text-align:right;color:#fff;">${data.editorial.week}</td></tr><tr><td style="padding:6px 0;color:#aaa;">Draft queue</td><td style="text-align:right;color:#fff;">${data.editorial.drafts}</td></tr><tr><td style="padding:6px 0;color:#aaa;">Subscribers</td><td style="text-align:right;color:#fff;">${fmtNum(data.subscribers)}</td></tr></table></td></tr>
+<tr><td style="padding:16px 28px;">${sectionHeader('SEO & Audience')}<table width="100%"><tr><td style="padding:6px 0;color:#aaa;">Published (7d)</td><td style="text-align:right;color:#fff;">${fmtNum(data.editorial.week)}</td></tr><tr><td style="padding:6px 0;color:#aaa;">Draft queue</td><td style="text-align:right;color:#fff;">${fmtNum(data.editorial.drafts)}</td></tr><tr><td style="padding:6px 0;color:#aaa;">Subscribers</td><td style="text-align:right;color:#fff;">${fmtNum(data.subscribers)}</td></tr></table></td></tr>
 <tr><td style="padding:16px 28px;">${sectionHeader('Top 20 Prospects')}<table width="100%"><tr><td style="color:#666;font-size:10px;">#</td><td style="color:#666;font-size:10px;">Brand</td><td style="color:#666;font-size:10px;">Priority</td><td style="color:#666;font-size:10px;">Next</td></tr>${prospectRows}</table></td></tr>
 <tr><td style="padding:16px 28px;">${sectionHeader('Calendar')}<table width="100%">${calRows}</table></td></tr>
 <tr><td style="padding:16px 28px;">${sectionHeader('Bulk Email Plans')}<p style="font-size:12px;color:#ddd;">WRC issue newsletter · Villager bulk edition · Sponsor follow-ups</p><p style="font-size:11px;color:#8b6060;font-weight:600;margin-top:8px;">⚠ Planning only — operator approval required for Sendy sends.</p></td></tr>
@@ -276,10 +230,10 @@ async function buildBriefing() {
   status.textContent = 'Building briefing…';
   try {
     const [editorial, prospects, history, subscribers] = await Promise.all([
-      fetchSupabasePosts().catch(() => ({ drafts: 0, published: 0, week: 0, stories: [], sports: [] })),
+      fetchSupabasePosts().catch(() => ({ drafts: null, published: null, week: null, stories: [], sports: [] })),
       fetchShowcaseLeads(),
       fetchSatcomHistory(),
-      fetchSendyCount().catch(() => 0),
+      fetchSendyCount().catch(() => null),
     ]);
     const financial = stubFinancial();
     const payload = {
@@ -302,7 +256,7 @@ async function buildBriefing() {
     document.getElementById('ov-pub').textContent = fmtNum(editorial.week);
     document.getElementById('last-built').textContent = 'Built ' + new Date().toLocaleString();
     renderProspects(payload.prospects);
-    status.textContent = 'Preview ready. Server automation sends live financials + email Monday 8 AM MT to bsween1@aol.com.';
+    status.textContent = 'Preview ready. This preview sent no email; financial, editorial, and subscriber figures remain unverified.';
   } catch (err) {
     status.textContent = 'Build error: ' + err.message;
   } finally {

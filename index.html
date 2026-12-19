@@ -1967,7 +1967,7 @@ body.satcom-gated #satcom-entry-gate {
             </span>
             <span class="asset-health-code" data-asset-code>LINK</span>
           </a>
-          <a class="asset-health pending" data-asset-id="hermes" href="/console/api/hermes/health" target="_blank" rel="noopener">
+          <a class="asset-health pending" data-asset-id="hermes" href="/api/hermes/health" target="_blank" rel="noopener">
             <span class="asset-dot"></span>
             <span class="asset-health-main">
               <span class="asset-health-label">Bridge (admin only)</span>
@@ -1975,7 +1975,7 @@ body.satcom-gated #satcom-entry-gate {
             </span>
             <span class="asset-health-code" data-asset-code>...</span>
           </a>
-          <a class="asset-health pending" data-asset-id="models" href="/console/api/hermes/models" target="_blank" rel="noopener">
+          <a class="asset-health pending" data-asset-id="models" href="/api/hermes/models" target="_blank" rel="noopener">
             <span class="asset-dot"></span>
             <span class="asset-health-main">
               <span class="asset-health-label">Model Route (admin)</span>
@@ -2238,7 +2238,7 @@ body.satcom-gated #satcom-entry-gate {
             <div class="card-stats">
               <div class="card-stat">
                 <span class="stat-label">Drafts</span>
-                <span class="stat-value warn" id="live-drafts">3</span>
+                <span class="stat-value warn" id="live-drafts">—</span>
               </div>
               <div class="card-stat">
                 <span class="stat-label">Towns</span>
@@ -2246,7 +2246,7 @@ body.satcom-gated #satcom-entry-gate {
               </div>
               <div class="card-stat">
                 <span class="stat-label">Published</span>
-                <span class="stat-value ok" id="live-published">0</span>
+                <span class="stat-value ok" id="live-published">—</span>
               </div>
               <div class="card-stat">
                 <span class="stat-label">This Week</span>
@@ -3091,7 +3091,7 @@ body.satcom-gated #satcom-entry-gate {
             <div class="card-actions">
               <button class="card-btn primary" onclick="event.stopPropagation(); window.location.href='/codex#operators'">Astra / Fallbacks</button>
               <button class="card-btn" onclick="checkHermesBridge()">Bridge Health</button>
-              <button class="card-btn" onclick="event.stopPropagation(); window.open('http://127.0.0.1:8793/health','_blank')">⚡ Local Health</button>
+              <button class="card-btn" onclick="event.stopPropagation(); window.open('/api/hermes/health','_blank')">⚡ Bridge Health</button>
               <button class="card-btn" onclick="event.stopPropagation(); window.open('http://127.0.0.1:8094/auth','_blank')">Open WebUI</button>
               <button class="card-btn" onclick="event.stopPropagation(); window.open('http://127.0.0.1:8094/workspace/knowledge/7c336629-c94b-468c-b7fc-37affea32728','_blank')">Hermes Codex</button>
               <button class="card-btn" onclick="event.stopPropagation(); window.open('http://127.0.0.1:9119','_blank')">Agent Dashboard</button>
@@ -3266,78 +3266,12 @@ body.satcom-gated #satcom-entry-gate {
       <div class="api-panel">
         <div class="api-panel-header" id="api-toggle">
           <span class="api-panel-icon">⚙</span>
-          <span class="api-panel-title">API Keys &amp; Integrations</span>
+          <span class="api-panel-title">Integration status</span>
           <span class="api-panel-chevron">▾</span>
         </div>
         <div class="api-panel-body" id="api-body">
-          <div class="api-fields">
-            <div class="api-field">
-              <label>Google Places API Key</label>
-              <div class="api-field-wrap">
-                <input type="password" id="key-google" placeholder="AIza..." data-key="google_places">
-                <button class="show-toggle" onclick="toggleShow('key-google', this)">👁</button>
-              </div>
-            </div>
-            <div class="api-field">
-              <label>Apify API Token</label>
-              <div class="api-field-wrap">
-                <input type="password" id="key-apify" placeholder="apify_api_..." data-key="apify_token">
-                <button class="show-toggle" onclick="toggleShow('key-apify', this)">👁</button>
-              </div>
-            </div>
-            <div class="api-field">
-              <label>Aiace / Gemini API Key</label>
-              <div class="api-field-wrap">
-                <input type="password" id="key-gemini" placeholder="AIza..." data-key="gemini_key">
-                <button class="show-toggle" onclick="toggleShow('key-gemini', this)">👁</button>
-              </div>
-            </div>
-            <div class="api-field">
-              <label>Supabase URL</label>
-              <div class="api-field-wrap">
-                <input type="password" id="key-supa-url" placeholder="https://xxx.supabase.co" data-key="supabase_url">
-                <button class="show-toggle" onclick="toggleShow('key-supa-url', this)">👁</button>
-              </div>
-            </div>
-            <div class="api-field">
-              <label>Supabase Anon Key</label>
-              <div class="api-field-wrap">
-                <input type="password" id="key-supa-anon" placeholder="sb_publishable_..." data-key="supabase_anon">
-                <button class="show-toggle" onclick="toggleShow('key-supa-anon', this)">👁</button>
-              </div>
-            </div>
-            <div class="api-field">
-              <label>Sendy URL</label>
-              <div class="api-field-wrap">
-                <input type="password" id="key-sendy-url" placeholder="https://sendy.yourdomain.com" data-key="sendy_url">
-                <button class="show-toggle" onclick="toggleShow('key-sendy-url', this)">👁</button>
-              </div>
-            </div>
-            <div class="api-field">
-              <label>Sendy API Key</label>
-              <div class="api-field-wrap">
-                <input type="password" id="key-sendy" placeholder="your-sendy-key" data-key="sendy_key">
-                <button class="show-toggle" onclick="toggleShow('key-sendy', this)">👁</button>
-              </div>
-            </div>
-            <div class="api-field">
-              <label>Sendy List ID</label>
-              <div class="api-field-wrap">
-                <input type="password" id="key-sendy-list" placeholder="primary list id" data-key="sendy_list_id">
-                <button class="show-toggle" onclick="toggleShow('key-sendy-list', this)">👁</button>
-              </div>
-            </div>
-            <div class="api-field">
-              <label>Stripe Secret Key</label>
-              <div class="api-field-wrap">
-                <input type="password" id="key-stripe" placeholder="sk_live_..." data-key="stripe_secret">
-                <button class="show-toggle" onclick="toggleShow('key-stripe', this)">👁</button>
-              </div>
-            </div>
-          </div>
           <div class="api-footer">
-            <button class="api-save-btn" onclick="saveKeys()">Save All Keys</button>
-            <span class="api-note">🔒 Stored in your browser only — never transmitted</span>
+            <span class="api-note">Credentials belong in the approved server secret store. Subscriber, billing, and editorial counts remain unverified until their owning sources are connected.</span>
           </div>
         </div>
       </div>
@@ -3358,7 +3292,7 @@ body.satcom-gated #satcom-entry-gate {
                 <p>Build the town story list, track draft status, and prepare weekly Register-Call coverage without leaving the spine.</p>
               </div>
               <div class="module-status">
-                <span class="pill">Drafts <strong id="editorial-module-drafts">3</strong></span>
+                <span class="pill">Local drafts <strong id="editorial-module-drafts">0</strong></span>
                 <span class="pill">Towns <strong id="editorial-town-count">8</strong></span>
                 <span class="pill">Source <strong id="editorial-module-source">Local</strong></span>
                 <span class="pill">PDF <strong>Queued</strong></span>
@@ -3699,7 +3633,7 @@ body.satcom-gated #satcom-entry-gate {
               </div>
               <div class="module-panel">
                 <h3>Accounting Handoff</h3>
-                <div class="output-box" id="invoice-output">No invoice staged. Stripe keys stay in localStorage; billing.conews.press is the canonical billing app. invoicemanager.weeklyregistercall.com is the WRC invoice PDF/client manager only.</div>
+                <div class="output-box" id="invoice-output">No invoice staged. Billing credentials are managed by the billing app; billing.conews.press is the canonical billing app. invoicemanager.weeklyregistercall.com is the WRC invoice PDF/client manager only.</div>
               </div>
             </div>
           </div>
@@ -3747,13 +3681,13 @@ body.satcom-gated #satcom-entry-gate {
             <div class="admin-launch-desc">Login for Hermes Kit Build Mode, file upload, model selection, and the Hermes Codex knowledge base.</div>
             <div class="admin-launch-url">http://127.0.0.1:8094/auth</div>
           </a>
-          <a class="admin-launch" style="--admin-color:var(--c-hermes);" href="/console/api/hermes/health" target="_blank" rel="noopener">
+          <a class="admin-launch" style="--admin-color:var(--c-hermes);" href="/api/hermes/health" target="_blank" rel="noopener">
             <div class="admin-launch-top">
               <div class="admin-launch-title">Hermes Crew Bridge</div>
               <span class="admin-launch-tag">Health</span>
             </div>
             <div class="admin-launch-desc">Bridge health check only. Do not treat same-origin SATCOM chat as the dependable execution lane.</div>
-            <div class="admin-launch-url">/console/api/hermes/health</div>
+            <div class="admin-launch-url">/api/hermes/health</div>
           </a>
           <a class="admin-launch" style="--admin-color:var(--c-network);" href="https://admin.conews.press/console/kanban" target="_blank" rel="noopener">
             <div class="admin-launch-top">
@@ -4306,15 +4240,15 @@ body.satcom-gated #satcom-entry-gate {
                   <div class="module-actions">
                     <button class="module-btn primary" onclick="runHermesCrew()">Run Crew</button>
                     <button class="module-btn" onclick="loadHermesJobs()">Refresh Jobs</button>
-                    <button class="module-btn" onclick="window.open('/console/api/hermes/health','_blank')">Bridge Health</button>
+                    <button class="module-btn" onclick="window.open('/api/hermes/health','_blank')">Bridge Health</button>
                   </div>
                 </div>
 
                 <div class="hermes-endpoint-strip">
                   <button class="mini-btn ok" onclick="navTo('grok')">Grok</button>
-                  <button class="mini-btn" onclick="window.open('/console/api/hermes/health','_blank')">Health</button>
+                  <button class="mini-btn" onclick="window.open('/api/hermes/health','_blank')">Health</button>
                   <button class="mini-btn" onclick="window.open('https://admin.conews.press/console/kanban','_blank')">Kanban</button>
-                  <button class="mini-btn" onclick="window.open('/console/api/hermes/models','_blank')">Models</button>
+                  <button class="mini-btn" onclick="window.open('/api/hermes/models','_blank')">Models</button>
                 </div>
               </div>
               <div class="module-panel">
@@ -4839,7 +4773,7 @@ function openHermesWebUi() {
 async function checkHermesBridge() {
   toast('Checking Hermes bridge…');
   try {
-    const res = await fetch('/console/api/hermes/health', { cache: 'no-store' });
+    const res = await fetch('/api/hermes/health', { cache: 'no-store' });
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     const data = await res.json();
     if (data.ollama_reachable) {
@@ -4882,8 +4816,8 @@ const OWNED_ASSET_CHECKS = [
   { id: 'book', label: 'Le Grand Book', url: '/le-grand-book', mode: 'fetch' },
   { id: 'computer-article', label: 'Computer / Aperture', url: '/computer-aperture-amd', mode: 'fetch' },
   { id: 'kanban', label: 'Kanban Ops', url: 'https://admin.conews.press/console/kanban', mode: 'link' },
-  { id: 'hermes', label: 'Bridge (admin only)', url: '/console/api/hermes/health', mode: 'fetch' },
-  { id: 'models', label: 'Model Route (admin)', url: '/console/api/hermes/models', mode: 'fetch' },
+  { id: 'hermes', label: 'Bridge (operator only)', url: '/api/hermes/health', mode: 'fetch' },
+  { id: 'models', label: 'Model Route (operator)', url: '/api/hermes/models', mode: 'fetch' },
   { id: 'rollout', label: 'Rollout Monitor', url: '/data/conews-satcom-progress-monitor.json', mode: 'fetch' },
   { id: 'browser', label: 'Browser Harness', url: 'http://127.0.0.1:9119/sessions', mode: 'local' },
   { id: 'local-bridge', label: 'Local Bridge', url: 'http://127.0.0.1:8786/', mode: 'local' }
@@ -5035,7 +4969,6 @@ function toggleShow(id, btn) {
 }
 
 // ── API Keys ───────────────────────────────────────────────────────
-const KEY_PREFIX = 'copress_api_';
 let sendyCheck = null;
 let supabaseCheck = null;
 
@@ -5051,8 +4984,7 @@ function operatingApi() {
 }
 
 function hasStoredKey(name) {
-  const names = Array.isArray(name) ? name : [name];
-  return names.some(item => !!localStorage.getItem(KEY_PREFIX + item));
+  return false;
 }
 
 function applyStatusDot(id, input) {
@@ -5064,49 +4996,11 @@ function applyStatusDot(id, input) {
   dot.title = operatingApi().dotTitle(state);
 }
 
-function saveKeys() {
-  document.querySelectorAll('.api-field input').forEach(input => {
-    if (input.value.trim()) {
-      localStorage.setItem(KEY_PREFIX + input.dataset.key, input.value.trim());
-      input.classList.add('saved');
-    }
-  });
-  updateStatusDots();
-  refreshModuleStatus();
-  toast('✓ API keys saved to local storage');
-}
-
-function loadKeys() {
-  document.querySelectorAll('.api-field input').forEach(input => {
-    const val = localStorage.getItem(KEY_PREFIX + input.dataset.key);
-    if (val) { input.value = val; input.classList.add('saved'); }
-  });
-}
-
 function updateStatusDots() {
   applyStatusDot('dot-gemini', { stored: hasStoredKey(['google_agent_api_key', 'gemini_key']) });
   applyStatusDot('dot-supabase', { stored: hasStoredKey('supabase_anon'), check: supabaseCheck });
   applyStatusDot('dot-sendy', { stored: hasStoredKey('sendy_key'), check: sendyCheck });
   applyStatusDot('dot-stripe', { stored: hasStoredKey('stripe_secret') });
-}
-
-function readVaultValue(...names) {
-  for (const name of names) {
-    const local = localStorage.getItem(KEY_PREFIX + name);
-    if (local) return local;
-  }
-  try {
-    const vault = JSON.parse(localStorage.getItem('api_vault') || '[]');
-    for (const item of vault) {
-      const values = item.values || {};
-      for (const name of names) {
-        const upper = name.toUpperCase();
-        if (values[name]) return values[name];
-        if (values[upper]) return values[upper];
-      }
-    }
-  } catch {}
-  return '';
 }
 
 function setText(id, value) {
@@ -5132,106 +5026,19 @@ function escapeHTML(value) {
 }
 
 async function loadSendySubscriberCount() {
-  const sendyUrl = readVaultValue('sendy_url', 'SENDY_URL').replace(/\/+$/, '');
-  const apiKey = readVaultValue('sendy_key', 'SENDY_API_KEY');
-  const listIds = [
-    readVaultValue('sendy_list_id', 'SENDY_LIST_ID'),
-    readVaultValue('sendy_list_paid', 'SENDY_LIST_PAID'),
-    readVaultValue('sendy_list_editorial', 'SENDY_LIST_EDITORIAL'),
-    readVaultValue('sendy_list_marketing', 'SENDY_LIST_MARKETING'),
-    readVaultValue('sendy_list_sales', 'SENDY_LIST_SALES'),
-  ].filter(Boolean);
-  const uniqueListIds = [...new Set(listIds)];
-
-  if (!sendyUrl || !apiKey || uniqueListIds.length === 0) {
-    sendyCheck = null;
-    setText('live-subscribers', '—');
-    setLed('marketing-led', apiKey ? 'warn' : '');
-    refreshModuleStatus();
-    updateStatusDots();
-    return;
-  }
-
-  try {
-    let total = 0;
-    for (const listId of uniqueListIds) {
-      const body = new URLSearchParams({ api_key: apiKey, list_id: listId });
-      const res = await fetch(`${sendyUrl}/api/subscribers/active-subscriber-count.php`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-        body,
-      });
-      if (!res.ok) throw new Error(`Sendy ${res.status}`);
-      const raw = (await res.text()).trim();
-      const count = Number(raw.replace(/,/g, ''));
-      if (!Number.isFinite(count)) throw new Error('Sendy count was not numeric');
-      total += count;
-    }
-    sendyCheck = { ok: true, checkedAt: new Date().toISOString(), count: total };
-    setText('live-subscribers', operatingApi().subscriberText(total));
-    setLed('marketing-led', 'ok');
-  } catch (err) {
-    console.warn('Sendy count unavailable', err);
-    sendyCheck = { ok: false, checkedAt: new Date().toISOString() };
-    setText('live-subscribers', '—');
-    setLed('marketing-led', 'warn');
-  }
+  sendyCheck = null;
+  setText('live-subscribers', '—');
+  setLed('marketing-led', '');
   refreshModuleStatus();
   updateStatusDots();
 }
 
 async function loadSupabaseArticleCounts() {
-  const supabaseUrl = readVaultValue('supabase_url', 'SUPABASE_URL').replace(/\/+$/, '');
-  const anonKey = readVaultValue('supabase_anon', 'SUPABASE_ANON_KEY');
-  if (!supabaseUrl || !anonKey) {
-    supabaseCheck = null;
-    setLed('editorial-led', anonKey ? 'warn' : '');
-    setText('editorial-module-source', 'Local');
-    editorialRemoteStories = [];
-    renderEditorialStories();
-    updateStatusDots();
-    return;
-  }
-
-  try {
-    const url = new URL(supabaseUrl + '/rest/v1/public_posts');
-    url.searchParams.set('site_key', 'eq.registercall');
-    url.searchParams.set('select', 'id,site_key,title,headline,slug,status,town,city,location,category,tags,author,byline,source,url,public_url,permalink,published_at,created_at,updated_at');
-    url.searchParams.set('limit', '500');
-    url.searchParams.set('order', 'created_at.desc');
-    const res = await fetch(url.toString(), {
-      headers: {
-        apikey: anonKey,
-        Authorization: `Bearer ${anonKey}`,
-        Prefer: 'count=exact',
-      },
-    });
-    if (!res.ok) throw new Error(`Supabase ${res.status}`);
-    const posts = await res.json();
-    const weekStart = new Date();
-    weekStart.setDate(weekStart.getDate() - 7);
-    const draftCount = posts.filter(p => String(p.status || '').toLowerCase().includes('draft')).length;
-    const publishedCount = posts.filter(p => String(p.status || '').toLowerCase().includes('publish')).length;
-    const weekCount = posts.filter(p => {
-      const stamp = p.published_at || p.created_at || p.updated_at;
-      return stamp && new Date(stamp) >= weekStart;
-    }).length;
-    setText('live-drafts', formatNumber(draftCount));
-    setText('live-published', formatNumber(publishedCount));
-    setText('live-this-week', formatNumber(weekCount));
-    editorialRemoteStories = posts.slice(0, 12).map(normalizeSupabaseStory);
-    setText('editorial-module-source', 'Supabase');
-    renderEditorialStories();
-    supabaseCheck = { ok: true, checkedAt: new Date().toISOString() };
-    setLed('editorial-led', 'ok');
-  } catch (err) {
-    console.warn('Supabase articles unavailable', err);
-    supabaseCheck = { ok: false, checkedAt: new Date().toISOString() };
-    editorialRemoteStories = [];
-    setText('editorial-module-source', 'Local');
-    renderEditorialStories();
-    setLed('editorial-led', 'warn');
-  }
+  supabaseCheck = null;
+  editorialRemoteStories = [];
+  renderEditorialStories();
+  setText('editorial-module-source', 'Local');
+  setLed('editorial-led', '');
   updateStatusDots();
 }
 
@@ -5379,11 +5186,11 @@ function renderEditorialStories() {
   const readyCount = stories.filter(s => /ready|publish/.test(String(s.status || '').toLowerCase())).length;
 	  setText('editorial-module-drafts', activeCount);
 	  setText('editorial-module-source', hasRemote ? 'Supabase' : 'Local');
-  setText('live-drafts', formatNumber(activeCount));
+  setText('live-drafts', hasRemote ? formatNumber(activeCount) : '—');
   setText('editorial-nav-count', formatNumber(activeCount));
   if (!hasRemote) {
-    setText('live-published', formatNumber(readyCount));
-    setText('live-this-week', formatNumber(stories.length));
+    setText('live-published', '—');
+    setText('live-this-week', '—');
   }
   renderEditorialTownStatus(stories, hasRemote);
 }
@@ -5404,7 +5211,6 @@ function addEditorialStory() {
   document.getElementById('editorial-title').value = '';
   document.getElementById('editorial-notes').value = '';
   renderEditorialStories();
-  setText('live-drafts', formatNumber(stories.filter(s => s.status !== 'Ready').length));
   toast('Story added to editorial queue');
 }
 
@@ -5438,7 +5244,6 @@ function generateDailyStoryList() {
   editorialRemoteStories = [];
   writeEditorialStories(stories);
   renderEditorialStories();
-	  setText('live-drafts', formatNumber(stories.length));
 	  toast('Daily story list generated');
 }
 
@@ -6328,7 +6133,7 @@ function isHermesLocalHost() {
   return localHosts.has(window.location.hostname) || window.location.protocol === 'file:';
 }
 
-const HERMES_CREW_BASE = isHermesLocalHost() ? 'http://127.0.0.1:8793' : '/console/api/hermes';
+const HERMES_CREW_BASE = '/api/hermes';
 const HERMES_CHAT_KEY = 'copress_hermes_chat_messages_v1';
 const HERMES_ACTIVITY_KEY = 'copress_hermes_activity_v1';
 const HERMES_AGENT_KEY = 'copress_hermes_active_agent_v1';
@@ -7428,7 +7233,6 @@ loadHermesActivity();
 renderHermesOperatorState();
 renderHermesChat();
 renderHermesActivity();
-loadKeys();
 updateStatusDots();
 refreshOwnedAssets();
 refreshRolloutTrackers();
