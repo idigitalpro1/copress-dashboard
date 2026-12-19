@@ -205,10 +205,9 @@ body{font-family:'DM Sans',system-ui,sans-serif;background:var(--warm-white);col
     <span class="sub">API Vault · v0.1</span>
   </div>
   <div class="topnav-right">
-    <a class="btn btn-gold" href="https://satcom.5280.menu/#admin" style="text-decoration:none;">⌘ Admin HQ</a>
-    <span class="badge" id="vault-status">🔒 Vault: Local Only</span>
-    <button class="btn btn-ghost" onclick="exportVault()">📤 Local Export</button>
-    <button class="btn btn-gold" type="button" id="clipboard-menu-add">+ New Key Card</button>
+    <a class="btn btn-gold" href="/#admin" style="text-decoration:none;">⌘ Admin HQ</a>
+    <span class="badge" id="vault-status">Service catalog · unverified</span>
+    <button class="btn btn-gold" type="button" onclick="openAddModal()">+ Add service</button>
   </div>
 </nav>
 
@@ -248,7 +247,7 @@ body{font-family:'DM Sans',system-ui,sans-serif;background:var(--warm-white);col
     <div class="icon">🔐</div>
     <div>
       <h3>myappstore.biz — API Vault</h3>
-      <p>One browser-local store for operator credentials with service-scoped handoff.<br>Production AI services read env keys such as GOOGLE_AGENT_API_KEY; Hermes, Claude Code, and Cursor request only the named key required for the current task.</p>
+      <p>Service catalog and credential migration status. New credentials go to the approved server secret store. Existing browser entries remain untouched until an approved migration; this page no longer loads their values.</p>
     </div>
     <div class="cta">
       <button class="btn btn-gold" onclick="showMCP()">⚡ Setup MCP Bridge</button>
@@ -257,38 +256,31 @@ body{font-family:'DM Sans',system-ui,sans-serif;background:var(--warm-white);col
 
   <!-- STATS -->
   <section class="clipboard-intake" id="clipboard-intake" aria-labelledby="clipboard-heading">
-    <h2 id="clipboard-heading">Paste a key. Get the right card.</h2>
-    <p>Right-click this page and choose <strong>Paste &amp; Create Card</strong>, or paste below. Local matching reads provider names and key formats. Everything stays in this browser.</p>
-    <div class="clipboard-controls">
-      <button class="btn btn-gold" type="button" id="clipboard-create">📋 Paste &amp; Create Card</button>
-      <input class="field-input" id="clipboard-value" type="password" aria-label="Paste a complete API key or NAME=value" placeholder="Or right-click here → Paste" autocomplete="off" spellcheck="false">
-      <button class="btn btn-green" type="button" id="clipboard-submit">Match &amp; Save</button>
-      <button class="btn btn-gold" type="button" id="env-import-open">Import .env File</button>
-      <input type="file" id="env-import-file" hidden aria-label="Select .env file for local import">
-    </div>
-    <p class="clipboard-message" id="clipboard-message" role="status" aria-live="polite">A saved key is masked. Saving does not test or connect the provider.</p>
+    <h2 id="clipboard-heading">Credential entry moved to the server secret store</h2>
+    <p>Legacy values in this browser are preserved for a controlled migration. The catalog below shows service names only; it does not reveal or test credential values.</p>
+    <p class="clipboard-message" id="clipboard-message" role="status" aria-live="polite">No provider connection has been verified from this catalog.</p>
   </section>
 
   <div class="stat-row">
     <div class="stat-card highlight">
-      <div class="label">Total Keys</div>
+      <div class="label">Services</div>
       <div class="value" id="stat-total">0</div>
-      <div class="sub">stored in vault</div>
+      <div class="sub">catalog entries</div>
     </div>
     <div class="stat-card">
-      <div class="label">Saved</div>
+      <div class="label">Verified</div>
       <div class="value" id="stat-active" style="color:var(--green)">0</div>
-      <div class="sub"><span class="dot dot-green"></span>configured</div>
+      <div class="sub"><span class="dot dot-green"></span>from owning service</div>
     </div>
     <div class="stat-card">
-      <div class="label">Missing</div>
+      <div class="label">Required unverified</div>
       <div class="value" id="stat-missing" style="color:var(--red)">0</div>
-      <div class="sub"><span class="dot dot-red"></span>needs key</div>
+      <div class="sub"><span class="dot dot-red"></span>owning source not checked</div>
     </div>
     <div class="stat-card">
-      <div class="label">Injections</div>
+      <div class="label">Mapped services</div>
       <div class="value" id="stat-injections" style="color:var(--gold)">0</div>
-      <div class="sub">modules wired</div>
+      <div class="sub">reference only</div>
     </div>
   </div>
 
@@ -310,7 +302,7 @@ body{font-family:'DM Sans',system-ui,sans-serif;background:var(--warm-white);col
   <!-- MCP PANEL -->
   <div class="mcp-panel" id="mcp-panel" style="display:none;">
     <h3>Public operations MCP</h3>
-    <p><a href="/codex#connection" style="color:#eedb9f">Connect to SATCOM at https://satcom.conews.press/mcp</a> for reviewed public structure, priorities and prompts. It cannot access this vault or retrieve keys.</p>
+    <p><a href="/codex#connection" style="color:#eedb9f">Connect to this SATCOM host at /mcp</a> for reviewed public structure, priorities and prompts. It cannot access credentials or retrieve keys.</p>
     <h3>⚡ MCP Bridge — Scoped Credential Handoff</h3>
     <p>Point AI tools at the guarded local bridge so they can request one approved credential by service name. macOS uses 127.0.0.1:3579; Open WebUI Docker uses host.docker.internal:3579. Do not dump the full vault into Hermes, chat prompts, Git, or browser session state.</p>
     <div class="mcp-code" id="mcp-code-block">
@@ -391,7 +383,7 @@ body{font-family:'DM Sans',system-ui,sans-serif;background:var(--warm-white);col
 <div class="modal-overlay" id="modal" onclick="if(event.target===this)closeModal()">
   <div class="modal">
     <div class="modal-header">
-      <h3>Add API Key</h3>
+      <h3>Add service metadata</h3>
       <button class="modal-close" onclick="closeModal()">✕</button>
     </div>
     <div class="modal-body">
@@ -417,28 +409,20 @@ body{font-family:'DM Sans',system-ui,sans-serif;background:var(--warm-white);col
           <select class="field-input field-select" id="new-required">
             <option value="required">Required</option>
             <option value="optional">Optional</option>
-            <option value="hardwired">Hard-wired (always inject)</option>
+            <option value="hardwired">Built-in integration</option>
           </select>
         </div>
-      </div>
-      <div class="field-group">
-        <label class="field-label">API Key / Token</label>
-        <input type="password" class="field-input" id="new-key" placeholder="paste key here — stored locally only">
       </div>
       <div class="field-group">
         <label class="field-label">Environment Variable</label>
         <input type="text" class="field-input" id="new-env-key" placeholder="e.g. XAI_API_KEY" autocomplete="off">
       </div>
       <div class="field-group">
-        <label class="field-label">Base URL (optional)</label>
-        <input type="text" class="field-input" id="new-url" placeholder="https://api.example.com">
-      </div>
-      <div class="field-group">
         <label class="field-label">Description</label>
-        <input type="text" class="field-input" id="new-desc" placeholder="What this key is used for">
+        <input type="text" class="field-input" id="new-desc" placeholder="Service purpose">
       </div>
       <div class="field-group">
-        <label class="field-label">Inject Into (check all that apply)</label>
+        <label class="field-label">Related modules (reference only)</label>
         <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:4px;">
           <label style="display:flex;align-items:center;gap:5px;font-size:12px;cursor:pointer;"><input type="checkbox" name="inject" value="editorial"> Editorial</label>
           <label style="display:flex;align-items:center;gap:5px;font-size:12px;cursor:pointer;"><input type="checkbox" name="inject" value="shoplocal"> Shop Local</label>
@@ -451,49 +435,13 @@ body{font-family:'DM Sans',system-ui,sans-serif;background:var(--warm-white);col
     </div>
     <div class="modal-footer">
       <button class="btn btn-ghost" style="color:var(--text);border-color:var(--border);" onclick="closeModal()">Cancel</button>
-      <button class="btn btn-gold" onclick="saveNewKey()">💾 Save to Vault</button>
+      <button class="btn btn-gold" onclick="saveNewKey()">💾 Save catalog entry</button>
     </div>
   </div>
 </div>
 
 <div class="toast" id="toast"></div>
-<dialog id="clipboard-add-dialog" aria-labelledby="clipboard-heading">
-  <button class="icon-btn clipboard-dialog-close" type="button" id="clipboard-dialog-dismiss">Close</button>
-</dialog>
-<div id="vault-context-menu" role="menu" hidden>
-  <button class="btn btn-gold" type="button" id="clipboard-context-create" role="menuitem">📋 Paste &amp; Create Card</button>
-</div>
-<dialog id="credential-match" aria-labelledby="credential-match-title">
-  <h2 id="credential-match-title">Choose where this key belongs</h2>
-  <p id="credential-match-reason"></p>
-  <p>The complete key is held privately until you save. Existing keys are preserved.</p>
-  <label for="credential-provider">Provider and key type</label>
-  <select id="credential-provider" class="field-input"></select>
-  <div class="clipboard-controls">
-    <button type="button" class="btn btn-gold" id="credential-confirm">Save matched card</button>
-    <button type="button" class="icon-btn" id="credential-cancel">Cancel</button>
-  </div>
-</dialog>
-<dialog id="env-import-dialog" aria-labelledby="env-import-title">
-  <h2 id="env-import-title">Review .env key cards</h2>
-  <p>File contents are read in this browser and never uploaded. Values stay masked. Choose the keys and matches to save; existing keys are preserved.</p>
-  <p>This browser-local vault is not encrypted storage. Import only on a trusted device.</p>
-  <p id="env-import-summary" role="status" aria-live="polite"></p>
-  <div id="env-import-rows"></div>
-  <ul id="env-import-issues"></ul>
-  <div class="clipboard-controls">
-    <button type="button" class="btn btn-green" id="env-import-save" disabled>Import selected keys</button>
-    <button type="button" class="icon-btn" id="env-import-cancel">Cancel</button>
-  </div>
-</dialog>
-<dialog id="credential-complete" aria-labelledby="credential-complete-title">
-  <h2 id="credential-complete-title">Key cards saved</h2>
-  <p id="credential-complete-summary"></p>
-  <p>Completed: <time id="credential-complete-time"></time></p>
-  <p>The full keys are masked in this browser. Provider connections have not been tested.</p>
-  <button type="button" class="btn btn-gold" id="credential-complete-dismiss">Done</button>
-</dialog>
-<script type="module" src="/js/vault-clipboard-ui.mjs"></script>
+<!-- Browser credential intake retired; legacy storage is left untouched. -->
 
 <script>
 // ── DEFAULT API REGISTRY ──────────────────────────────────────────────────
@@ -521,8 +469,7 @@ const DEFAULT_APIS = [
 ];
 
 // ── STATE ─────────────────────────────────────────────────────────────────
-const VAULT_STORAGE_KEY = 'api_vault';
-const VAULT_DEDUPE_BACKUP_KEY = 'api_vault_backup_before_dedupe_v1';
+const CATALOG_STORAGE_KEY = 'api_vault_catalog_v2';
 let apis = [];
 let currentCat = 'all';
 
@@ -687,31 +634,23 @@ function mergeCustomApis(savedCustomApis) {
 
 function loadVault() {
   try {
-    const saved = JSON.parse(localStorage.getItem(VAULT_STORAGE_KEY) || '[]');
+    const saved = JSON.parse(localStorage.getItem(CATALOG_STORAGE_KEY) || '[]');
     if (!Array.isArray(saved)) throw new Error('Invalid API Vault data');
-    // Merge defaults with saved keys
+    // Read only service metadata. Legacy credential storage is never opened or rewritten.
+    const metadata = saved.map(({values, ...entry}) => ({...entry, values: {}}));
     apis = DEFAULT_APIS.map(def => {
-      const saved_entry = saved.find(s => s.id === def.id) || {};
-      return { ...def, values: saved_entry.values || {}, savedAt: normalizeSavedAt(saved_entry.savedAt) };
+      const saved_entry = metadata.find(s => s.id === def.id) || {};
+      return { ...def, values: {}, savedAt: normalizeSavedAt(saved_entry.savedAt) };
     });
-    // Normalize and merge legacy custom entries that resolve to the same service.
-    const customResult = mergeCustomApis(saved.filter(s => !DEFAULT_APIS.find(d => d.id === s.id)));
-    if (customResult.hadDuplicates) {
-      try {
-        if (!localStorage.getItem(VAULT_DEDUPE_BACKUP_KEY)) {
-          localStorage.setItem(VAULT_DEDUPE_BACKUP_KEY, JSON.stringify(saved));
-        }
-      } catch { /* Continue with the in-memory repair if backup storage is unavailable. */ }
-    }
+    const customResult = mergeCustomApis(metadata.filter(s => !DEFAULT_APIS.find(d => d.id === s.id)));
     apis.push(...customResult.apis);
-    saveVault();
   } catch { apis = DEFAULT_APIS.map(d => ({ ...d, values: {} })); }
 }
 
 function saveVault() {
   const data = apis.map(a => {
     if (DEFAULT_APIS.some(def => def.id === a.id)) {
-      return { id: a.id, values: a.values || {}, savedAt: normalizeSavedAt(a.savedAt) };
+      return { id: a.id, savedAt: normalizeSavedAt(a.savedAt) };
     }
     return {
       id: a.id,
@@ -723,23 +662,21 @@ function saveVault() {
       fields: a.fields,
       required: a.required,
       inject: a.inject || [],
-      values: a.values || {},
       custom: true,
       clipboardImported: Boolean(a.clipboardImported),
       savedAt: normalizeSavedAt(a.savedAt),
     };
   });
-  localStorage.setItem(VAULT_STORAGE_KEY, JSON.stringify(data));
+  localStorage.setItem(CATALOG_STORAGE_KEY, JSON.stringify(data));
   updateStats();
 }
 
 function hasKey(api) {
-  if (!api.values) return false;
-  return api.fields.some(field => hasFieldValue(api, field.key));
+  return false; // Presence in an old browser store is not a verified connection.
 }
 
 function hasFieldValue(api, key) {
-  return typeof api.values?.[key] === 'string' && Boolean(api.values[key].trim());
+  return false;
 }
 
 function escapeHtml(value) {
@@ -757,9 +694,9 @@ function renderGrid(cat = 'all') {
   const grid = document.getElementById('api-grid');
   grid.innerHTML = filtered.map(api => {
     const active = hasKey(api);
-    const reqLabel = { required: '🔴 Required', optional: '🟡 Optional', hardwired: '⚡ Hard-wired' }[api.required] || api.required;
+    const reqLabel = { required: '🔴 Required', optional: '🟡 Optional', hardwired: '⚡ Built-in' }[api.required] || api.required;
     const statusClass = active ? 'ok' : (api.required === 'optional' ? 'optional' : 'missing');
-    const statusText = active ? '● Saved' : (api.required === 'optional' ? '○ Optional' : '✕ Missing');
+    const statusText = '○ Unverified';
 
     return `
     <div class="api-card ${active ? 'active-key' : (api.required !== 'optional' ? 'missing-key' : '')}" id="card-${api.id}" tabindex="-1">
@@ -773,28 +710,13 @@ function renderGrid(cat = 'all') {
       </div>
       <div class="api-card-body">
         <div class="api-desc">${escapeHtml(api.desc)}</div>
-        ${api.fields.map(f => `
-        <div class="key-field">
-          <div class="key-label">${escapeHtml(f.label)}${KEY_SETUP_LINKS[f.key] ? `<a class="key-acquire" href="${KEY_SETUP_LINKS[f.key][0]}" target="_blank" rel="noopener noreferrer" ${hasFieldValue(api, f.key) ? 'hidden' : ''}>${KEY_SETUP_LINKS[f.key][1]} ↗</a>` : ''}</div>
-          <div class="key-input-wrap">
-            <input type="password" class="key-input ${api.values && api.values[f.key] ? 'filled' : ''}"
-              id="inp-${escapeHtml(api.id)}-${escapeHtml(f.key)}"
-              placeholder="${escapeHtml(f.ph)}"
-              value="${escapeHtml(api.values && api.values[f.key] ? api.values[f.key] : '')}"
-              oninput="updateKey('${api.id}','${f.key}',this.value)">
-            <button class="eye-btn" onclick="toggleEye('inp-${api.id}-${f.key}',this)">👁</button>
-          </div>
-        </div>`).join('')}
-        <time class="card-saved-time" ${api.savedAt ? `datetime="${escapeHtml(api.savedAt)}"` : 'hidden'}>${api.savedAt ? `Saved ${escapeHtml(formatVaultTime(api.savedAt))}` : ''}</time>
+        ${api.fields.map(f => `<div class="key-field"><div class="key-label">${escapeHtml(f.label)} — ${escapeHtml(f.key)}</div><div class="api-desc">Configure in the approved server secret store; status unverified here.</div></div>`).join('')}
+        <time class="card-saved-time" ${api.savedAt ? `datetime="${escapeHtml(api.savedAt)}"` : 'hidden'}>${api.savedAt ? `Legacy entry ${escapeHtml(formatVaultTime(api.savedAt))}` : ''}</time>
       </div>
       <div class="api-card-footer">
         <div class="injected-badges">
           ${(api.inject||[]).map(t => `<span class="inj-badge ${active?'active':''}">${escapeHtml(t)}</span>`).join('')}
           ${(api.inject||[]).length === 0 ? '<span style="font-size:10px;color:var(--muted);">No injection targets</span>' : ''}
-        </div>
-        <div class="card-actions">
-          <button class="icon-btn" onclick="testKey('${api.id}')">🔍 Test</button>
-          <button class="icon-btn inject" onclick="injectKey('${api.id}')">💉 Inject</button>
         </div>
       </div>
     </div>`;
@@ -805,7 +727,7 @@ function updateStats() {
   const total = apis.length;
   const active = apis.filter(a => hasKey(a)).length;
   const missing = apis.filter(a => !hasKey(a) && a.required === 'required').length;
-  const injections = apis.filter(a => hasKey(a) && (a.inject||[]).length > 0).length;
+  const injections = apis.filter(a => (a.inject||[]).length > 0).length;
   document.getElementById('stat-total').textContent = total;
   document.getElementById('stat-active').textContent = active;
   document.getElementById('stat-missing').textContent = missing;
@@ -814,87 +736,6 @@ function updateStats() {
   const cats = ['ai','data','comms','payments','maps','scraping','infra'];
   cats.forEach(c => { const el=document.getElementById('cnt-'+c); if(el) el.textContent=apis.filter(a=>a.cat===c).length; });
   document.getElementById('cnt-all').textContent = apis.length;
-}
-
-// ── KEY MANAGEMENT ────────────────────────────────────────────────────────
-function updateKey(apiId, fieldKey, val) {
-  const api = apis.find(a => a.id === apiId);
-  if (!api) return;
-  if (!api.values) api.values = {};
-  api.values[fieldKey] = val;
-  api.savedAt = hasKey(api) ? new Date().toISOString() : '';
-  saveVault();
-  // Update card styling
-  const input = document.getElementById(`inp-${apiId}-${fieldKey}`);
-  if (input) input.classList.toggle('filled', !!val.trim());
-  const acquire = input?.closest('.key-field')?.querySelector('.key-acquire');
-  if (acquire) acquire.hidden = Boolean(val.trim());
-  const card = document.getElementById(`card-${apiId}`);
-  if (card) {
-    const savedTime = card.querySelector('.card-saved-time');
-    if (savedTime) {
-      savedTime.hidden = !api.savedAt;
-      savedTime.dateTime = api.savedAt;
-      savedTime.textContent = api.savedAt ? `Saved ${formatVaultTime(api.savedAt)}` : '';
-    }
-    const isActive = hasKey(api);
-    card.classList.toggle('active-key', isActive);
-    card.classList.toggle('missing-key', !isActive && api.required !== 'optional');
-    const statusEl = card.querySelector('.api-status');
-    if (statusEl) {
-      statusEl.className = 'api-status ' + (isActive ? 'ok' : (api.required==='optional'?'optional':'missing'));
-      statusEl.textContent = isActive ? '● Saved' : (api.required==='optional'?'○ Optional':'✕ Missing');
-    }
-  }
-  showToast(`✓ ${api.name} key saved`, 'green');
-}
-
-function toggleEye(inputId, btn) {
-  const inp = document.getElementById(inputId);
-  if (!inp) return;
-  inp.type = inp.type === 'password' ? 'text' : 'password';
-  btn.textContent = inp.type === 'password' ? '👁' : '🙈';
-}
-
-function injectKey(apiId) {
-  const api = apis.find(a => a.id === apiId);
-  if (!api) return;
-  if (!hasKey(api)) { showToast(`⚠ Add a key for ${api.name} first`, 'red'); return; }
-  if (!(api.inject || []).length) {
-    showToast(`⚠ ${api.name} has no injection target; use a scoped export or MCP request`, 'red');
-    return;
-  }
-  showToast(`ℹ ${api.name} targets recorded locally; no credential was transmitted`, 'gold');
-}
-
-async function testKey(apiId) {
-  const api = apis.find(a => a.id === apiId);
-  if (!api || !hasKey(api)) { showToast('⚠ No key to test', 'red'); return; }
-  const isXai = /xai|grok/i.test(`${api.id} ${api.name}`);
-  if (!isXai) {
-    showToast(`ℹ No live browser tester is configured for ${api.name}`, 'gold');
-    return;
-  }
-
-  const keyField = api.fields.find(field => /api_key/i.test(field.key));
-  const urlField = api.fields.find(field => /url/i.test(field.key));
-  const apiKey = keyField && api.values[keyField.key];
-  const baseUrl = (urlField && api.values[urlField.key] || 'https://api.x.ai/v1').replace(/\/+$/, '');
-  showToast(`🔍 Testing ${api.name} connection…`, 'gold');
-  try {
-    const response = await fetch(`${baseUrl}/models`, {
-      headers: { Authorization: `Bearer ${apiKey}` },
-    });
-    if (response.ok) {
-      showToast(`✓ ${api.name} key accepted by xAI`, 'green');
-    } else if (response.status === 401 || response.status === 403) {
-      showToast(`✕ ${api.name} rejected the key (${response.status})`, 'red');
-    } else {
-      showToast(`⚠ xAI returned HTTP ${response.status}; key not confirmed`, 'red');
-    }
-  } catch {
-    showToast('⚠ Browser could not reach xAI directly; key not confirmed', 'red');
-  }
 }
 
 // ── FILTER ────────────────────────────────────────────────────────────────
@@ -944,20 +785,15 @@ function saveNewKey() {
     fields: [{ label:'API Key', key: envKey, ph:'paste key here' }],
     required: document.getElementById('new-required').value,
     inject: inject.includes('all') ? ['editorial','shoplocal','marketing','newsletter','accounting','citysites'] : inject,
-    values: { [envKey]: document.getElementById('new-key').value },
+    values: {},
     custom: true,
-    savedAt: new Date().toISOString(),
+    savedAt: '',
   };
-  if (document.getElementById('new-url').value) {
-    const urlKey = envKey.replace(/_API_KEY$/, '') + '_BASE_URL';
-    newApi.fields.push({ label:'Base URL', key: urlKey, ph:'https://...' });
-    newApi.values[urlKey] = document.getElementById('new-url').value.trim();
-  }
   apis.push(newApi);
   saveVault();
   renderGrid(currentCat);
   closeModal();
-  showToast(`✓ ${name} added to vault`, 'green');
+  showToast(`✓ ${name} added to the service catalog`, 'green');
 }
 
 // ── PANELS ────────────────────────────────────────────────────────────────
@@ -1019,28 +855,7 @@ function copyMCPConfig(tool) {
 
 // ── EXPORT ────────────────────────────────────────────────────────────────
 function exportVault() {
-  const lines = ['# API Vault Export — ' + new Date().toISOString(), '# Generated by myappstore.biz API Vault', ''];
-  const dotenvValue = value => `"${String(value)
-    .replace(/\\/g, '\\\\')
-    .replace(/"/g, '\\"')
-    .replace(/\r/g, '\\r')
-    .replace(/\n/g, '\\n')}"`;
-  apis.forEach(api => {
-    if (!api.values) return;
-    api.fields.forEach(f => {
-      const v = api.values[f.key];
-      if (v) lines.push(`${normalizeEnvKey(f.key)}=${dotenvValue(v)}`);
-    });
-  });
-  const blob = new Blob([lines.join('\n')], { type:'text/plain' });
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(blob);
-  a.download = `.env.vault-${new Date().toISOString().slice(0,10)}`;
-  document.body.appendChild(a);
-  a.click();
-  a.remove();
-  URL.revokeObjectURL(a.href);
-  showToast('📤 Local .env export created — operator review required before use', 'gold');
+  showToast('Credential export is unavailable from the service catalog.', 'gold');
 }
 
 // ── TOAST ─────────────────────────────────────────────────────────────────
