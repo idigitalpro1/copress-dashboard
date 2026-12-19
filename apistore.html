@@ -216,7 +216,7 @@ body{font-family:'DM Sans',system-ui,sans-serif;background:var(--warm-white);col
 <!-- SIDEBAR -->
 <aside class="sidebar">
   <div class="sidebar-section">Categories</div>
-  <div class="sidebar-item active" onclick="filterCat('all',this)"><span class="icon">🗝</span> All Keys <span class="count" id="cnt-all">0</span></div>
+  <div class="sidebar-item active" onclick="filterCat('all',this)"><span class="icon">🗝</span> All services <span class="count" id="cnt-all">0</span></div>
   <div class="sidebar-item" onclick="filterCat('ai',this)"><span class="icon">🤖</span> AI Models <span class="count" id="cnt-ai">0</span></div>
   <div class="sidebar-item" onclick="filterCat('data',this)"><span class="icon">🗄</span> Data / DB <span class="count" id="cnt-data">0</span></div>
   <div class="sidebar-item" onclick="filterCat('comms',this)"><span class="icon">📨</span> Communications <span class="count" id="cnt-comms">0</span></div>
@@ -225,15 +225,11 @@ body{font-family:'DM Sans',system-ui,sans-serif;background:var(--warm-white);col
   <div class="sidebar-item" onclick="filterCat('scraping',this)"><span class="icon">🕷</span> Scraping <span class="count" id="cnt-scraping">0</span></div>
   <div class="sidebar-item" onclick="filterCat('infra',this)"><span class="icon">⚙</span> Infrastructure <span class="count" id="cnt-infra">0</span></div>
 
-  <div class="sidebar-section" style="margin-top:16px;">Inject Into</div>
-  <div class="sidebar-item" onclick="showInjectPanel()"><span class="icon">💉</span> Editorial Desk</div>
-  <div class="sidebar-item" onclick="showInjectPanel()"><span class="icon">💉</span> Shop Local</div>
-  <div class="sidebar-item" onclick="showInjectPanel()"><span class="icon">💉</span> Marketing Hub</div>
-  <div class="sidebar-item" onclick="showInjectPanel()"><span class="icon">💉</span> Newsletter Studio</div>
-  <div class="sidebar-item" onclick="showInjectPanel()"><span class="icon">💉</span> Accounting</div>
+  <div class="sidebar-section" style="margin-top:16px;">Integration map</div>
+  <div class="sidebar-item" onclick="showInjectPanel()"><span class="icon">🗺</span> Planned service mappings</div>
 
   <div class="sidebar-section" style="margin-top:16px;">MCP Bridge</div>
-  <div class="sidebar-item" onclick="showMCP()"><span class="icon">🔌</span> Hermes (local) <span class="count green" id="hermes-status">●</span></div>
+  <div class="sidebar-item" onclick="showMCP()"><span class="icon">🔌</span> Hermes (local) <span class="count" id="hermes-status" title="Connection not checked">○</span></div>
   <div class="sidebar-item" onclick="showMCP()"><span class="icon">🔌</span> Claude Code <span class="count" title="Connection not checked">○</span></div>
   <div class="sidebar-item" onclick="showMCP()"><span class="icon">🔌</span> Codex Admin <span class="count" title="Connection not checked">○</span></div>
   <div class="sidebar-item" onclick="showMCP()"><span class="icon">🔌</span> n8n / Zapier <span class="count" style="color:var(--muted);">○</span></div>
@@ -303,8 +299,8 @@ body{font-family:'DM Sans',system-ui,sans-serif;background:var(--warm-white);col
   <div class="mcp-panel" id="mcp-panel" style="display:none;">
     <h3>Public operations MCP</h3>
     <p><a href="/codex#connection" style="color:#eedb9f">Connect to this SATCOM host at /mcp</a> for reviewed public structure, priorities and prompts. It cannot access credentials or retrieve keys.</p>
-    <h3>⚡ MCP Bridge — Scoped Credential Handoff</h3>
-    <p>Point AI tools at the guarded local bridge so they can request one approved credential by service name. macOS uses 127.0.0.1:3579; Open WebUI Docker uses host.docker.internal:3579. Do not dump the full vault into Hermes, chat prompts, Git, or browser session state.</p>
+    <h3>⚡ MCP Bridge — Setup reference</h3>
+    <p>These are setup examples for a guarded local bridge; this catalog has not checked its connection or any credential. macOS uses 127.0.0.1:3579; Open WebUI Docker uses host.docker.internal:3579. Do not put credentials in Hermes, chat prompts, Git, or browser session state.</p>
     <div class="mcp-code" id="mcp-code-block">
 # Add to Claude Code settings (~/.claude/settings.json):
 {
@@ -340,7 +336,7 @@ body{font-family:'DM Sans',system-ui,sans-serif;background:var(--warm-white);col
       <div class="mcp-tool" onclick="copyMCPConfig('cursor')">
         <div class="tool-icon">⌨</div>
         <h4>Cursor / Codex</h4>
-        <p>Inject into .cursor/mcp.json automatically</p>
+        <p>Copy a configuration example for manual review</p>
       </div>
       <div class="mcp-tool" onclick="copyMCPConfig('n8n')">
         <div class="tool-icon">🔄</div>
@@ -350,29 +346,29 @@ body{font-family:'DM Sans',system-ui,sans-serif;background:var(--warm-white);col
       <div class="mcp-tool" onclick="copyMCPConfig('vercel')">
         <div class="tool-icon">▲</div>
         <h4>Vercel Env Push</h4>
-        <p>Push selected env vars to the Vercel project</p>
+        <p>Copy example commands; no settings change here</p>
       </div>
       <div class="mcp-tool" onclick="copyMCPConfig('env')">
         <div class="tool-icon">📄</div>
         <h4>Export .env</h4>
-        <p>Download as .env file for any project</p>
+        <p>Copy an export planning note; no file is created</p>
       </div>
     </div>
   </div>
 
-  <!-- INJECT PANEL -->
+  <!-- INTEGRATION MAP -->
   <div class="inject-section" id="inject-panel" style="display:none;">
-    <h3>💉 Inject Keys into Modules</h3>
-    <p>Select which cards and modules receive this API key automatically on load</p>
+    <h3>🗺 Planned service mappings</h3>
+    <p>Reference only. No credentials are sent to these modules from this page, and no connection has been verified.</p>
     <div class="target-grid">
-      <div class="target-card injected" onclick="toggleInject(this,'editorial')"><div class="inj-count">4</div><h4>📰 Editorial Desk</h4><p>Gemini, Supabase</p></div>
-      <div class="target-card injected" onclick="toggleInject(this,'shoplocal')"><div class="inj-count">3</div><h4>🗺 Shop Local</h4><p>Google Places, Apify</p></div>
-      <div class="target-card" onclick="toggleInject(this,'citysites')"><h4>🏙 City Sites</h4><p>Supabase, Cloudflare</p></div>
-      <div class="target-card injected" onclick="toggleInject(this,'marketing')"><div class="inj-count">2</div><h4>📣 Marketing Hub</h4><p>Sendy, Gemini</p></div>
-      <div class="target-card injected" onclick="toggleInject(this,'accounting')"><div class="inj-count">1</div><h4>💰 Accounting</h4><p>Stripe</p></div>
-      <div class="target-card injected" onclick="toggleInject(this,'newsletter')"><div class="inj-count">2</div><h4>📧 Newsletter Studio</h4><p>Sendy, Gemini</p></div>
-      <div class="target-card" onclick="toggleInject(this,'codexadmin')"><h4>🖥 Codex Admin</h4><p>All services</p></div>
-      <div class="target-card" onclick="toggleInject(this,'hermeschat')"><h4>🤖 Hermes Chat</h4><p>Ollama, Gemini</p></div>
+      <div class="target-card"><h4>📰 Editorial Desk</h4><p>Gemini, Supabase</p></div>
+      <div class="target-card"><h4>🗺 Shop Local</h4><p>Google Places, Apify</p></div>
+      <div class="target-card"><h4>🏙 City Sites</h4><p>Supabase, Cloudflare</p></div>
+      <div class="target-card"><h4>📣 Marketing Hub</h4><p>Sendy, Gemini</p></div>
+      <div class="target-card"><h4>💰 Accounting</h4><p>Stripe</p></div>
+      <div class="target-card"><h4>📧 Newsletter Studio</h4><p>Sendy, Gemini</p></div>
+      <div class="target-card"><h4>🖥 Codex Admin</h4><p>Reviewed services</p></div>
+      <div class="target-card"><h4>🤖 Hermes Chat</h4><p>Ollama, Gemini</p></div>
     </div>
   </div>
 
@@ -819,7 +815,7 @@ function openHashPanel() {
     inject.style.display = 'block';
     mcp.style.display = 'none';
     inject.scrollIntoView({ behavior:'smooth', block:'start' });
-    showToast('💉 Injection panel opened', 'gold');
+    showToast('Integration map opened', 'gold');
   }
   if (hash === 'mcp') {
     mcp.style.display = 'block';
@@ -830,11 +826,6 @@ function openHashPanel() {
   if (hash === 'export') {
     setTimeout(exportVault, 300);
   }
-}
-
-function toggleInject(card, target) {
-  card.classList.toggle('injected');
-  showToast(card.classList.contains('injected') ? `💉 Keys wired to ${target}` : `✕ ${target} removed`, 'gold');
 }
 
 // ── MCP CONFIG ────────────────────────────────────────────────────────────

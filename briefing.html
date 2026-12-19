@@ -61,9 +61,9 @@ body{background:var(--bg);color:#ccc;font-family:'Libre Baskerville',Georgia,ser
       <div class="panel" style="margin-bottom:16px;">
         <div class="panel-hd">Overview</div>
         <div class="panel-bd">
-          <div class="stat-row"><span class="stat-lbl">Delivery</span><span class="stat-val">bsween1@aol.com</span></div>
-          <div class="stat-row"><span class="stat-lbl">CC</span><span class="stat-val" style="font-size:11px;">gerri@villagerpublishing.com</span></div>
-          <div class="stat-row"><span class="stat-lbl">Schedule</span><span class="stat-val">Mon 8:00 AM MT</span></div>
+          <div class="stat-row"><span class="stat-lbl">Planned delivery</span><span class="stat-val">bsween1@aol.com</span></div>
+          <div class="stat-row"><span class="stat-lbl">Planned CC</span><span class="stat-val" style="font-size:11px;">gerri@villagerpublishing.com</span></div>
+          <div class="stat-row"><span class="stat-lbl">Target time</span><span class="stat-val">Mon 8:00 AM MT</span></div>
           <div class="stat-row"><span class="stat-lbl">Invoiced</span><span class="stat-val" id="ov-invoiced">—</span></div>
           <div class="stat-row"><span class="stat-lbl">Paid</span><span class="stat-val ok" id="ov-paid">—</span></div>
           <div class="stat-row"><span class="stat-lbl">Overdue</span><span class="stat-val bad" id="ov-overdue">—</span></div>
@@ -73,7 +73,7 @@ body{background:var(--bg);color:#ccc;font-family:'Libre Baskerville',Georgia,ser
           <button class="btn outline" onclick="exportHTML()">Export HTML</button>
           <button class="btn outline" onclick="openBillingApp()">Open Billing App</button>
           <button class="btn outline" onclick="openInvoiceManagerReports()">WRC Invoice Manager Reports</button>
-          <p class="status" id="status">Canonical billing/QB/Stripe admin: billing.conews.press. WRC invoice PDF/client reports: invoicemanager.weeklyregistercall.com. Editorial and subscriber counts use API Vault keys.</p>
+          <p class="status" id="status">Billing and invoice reports have separate owning systems. Financial, editorial, and subscriber figures are unverified until those systems are connected.</p>
         </div>
       </div>
       <div class="panel">
@@ -256,7 +256,7 @@ async function buildBriefing() {
     document.getElementById('ov-pub').textContent = fmtNum(editorial.week);
     document.getElementById('last-built').textContent = 'Built ' + new Date().toLocaleString();
     renderProspects(payload.prospects);
-    status.textContent = 'Preview ready. Server automation sends live financials + email Monday 8 AM MT to bsween1@aol.com.';
+    status.textContent = 'Preview ready. This preview sent no email; financial, editorial, and subscriber figures remain unverified.';
   } catch (err) {
     status.textContent = 'Build error: ' + err.message;
   } finally {
