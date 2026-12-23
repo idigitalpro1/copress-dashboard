@@ -48,24 +48,28 @@ async function loadPolicy() {
 function primaryFor(policy) {
   return fnSelect && fnSelect.value ? onShift(policy, fnSelect.value).primary.id : policy.primary;
 }
-async function syncRouting() {
+// fromFunction: the Function picker changed (or the page loaded), so move the
+// Operator to the on-shift primary. A manual Operator change keeps the choice.
+async function syncRouting(fromFunction = false) {
   const shiftNote = document.getElementById('operator-shift');
   try {
     const policy = await loadPolicy();
     if (fnSelect && fnSelect.value) {
       const cover = onShift(policy, fnSelect.value);
-      target.value = cover.primary.id;
+      if (fromFunction === true) target.value = cover.primary.id;
       shiftNote.textContent = `On shift now: ${cover.shift.name} (${cover.shift.start} to ${cover.shift.end} ${policy.timezone || 'America/Denver'}). Primary ${cover.primary.name}, backup ${cover.backup.name}.`;
     } else if (shiftNote) shiftNote.textContent = '';
     document.getElementById('fallback-fields').hidden = target.value === primaryFor(policy);
   } catch (error) { if (shiftNote) shiftNote.textContent = error.message; }
   document.getElementById('prior-stopped').checked = false;
 }
-target.addEventListener('change', syncRouting);
-if (fnSelect) fnSelect.addEventListener('change', syncRouting);
+target.addEventListener('change', () => syncRouting(false));
+if (fnSelect) fnSelect.addEventListener('change', () => syncRouting(true));
+const routingReady = syncRouting(true);
 form.addEventListener('submit', async event => {
   event.preventDefault(); packet.textContent = '';
   try {
+    await routingReady;
     await loadPolicy();
     packet.textContent = buildOperatorPacket(operatorPolicy, {functionId: fnSelect ? fnSelect.value : '', target:target.value, task:document.getElementById('operator-task').value, reason:document.getElementById('fallback-reason').value, priorStopped:document.getElementById('prior-stopped').checked});
     feedback.textContent = 'Prompt prepared. Copy it into the selected model; no model was started.';

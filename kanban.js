@@ -45,4 +45,6 @@ async function refresh(){
   const selected=element('project').value;element('project').replaceChildren(new Option('All projects',''));for(const name of [...new Set(cards.map(c=>c.project))].sort())element('project').append(new Option(name,name));element('project').value=selected;render();
  }catch{element('sync-status').textContent='Board unavailable. Open Admin Kanban or retry; no empty board is being presented as synchronized.';}finally{button.disabled=false;}
 }
+// Refresh only the on-shift lines every minute so an open board follows Denver shift changes without closing open details.
+setInterval(()=>{for(const node of document.querySelectorAll('.task[data-task-id]')){const c=cards.find(x=>x.key===node.dataset.taskId);const line=node.querySelector('.task-cover');if(c&&line)line.textContent=coverText(c);}},60000);
 for(const id of ['search','function','project','priority'])element(id).addEventListener(id==='search'?'input':'change',render);element('refresh').addEventListener('click',refresh);refresh();
