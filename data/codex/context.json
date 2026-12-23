@@ -238,7 +238,7 @@
     "Package prices and sales targets in the 2026 plan are proposals until approved. Do not publish them as offers or actual results."
   ],
   "operatorPolicy": {
-    "updated": "2026-09-07",
+    "updated": "2026-12-23",
     "primary": "astra",
     "fallbackOrder": [
       "claude",
@@ -246,10 +246,10 @@
       "cursor",
       "hermes"
     ],
-    "mode": "operator-controlled handoff",
+    "mode": "function roster with operator-controlled handoff",
     "maxActiveExecutors": 1,
     "automaticDispatch": false,
-    "rule": "Work directly. Stop or confirm the prior executor has ended before switching. A timeout alone does not prove a job stopped. Carry one task packet and its completed work forward; do not restart the entire task. The operator is on a remote laptop without a server connection; verify the actual host before server work.",
+    "rule": "Work directly. Stop or confirm the prior executor has ended before switching. A timeout alone does not prove a job stopped. Carry one task packet and its completed work forward; do not restart the entire task. The operator is on a remote laptop without a server connection; verify the actual host before server work. Work is assigned by function: each function has a primary and a backup operator for every hour (America/Denver). Assignment is not dispatch; SATCOM starts no model.",
     "operators": [
       {
         "id": "astra",
@@ -260,7 +260,9 @@
         "availableForHandoff": true,
         "connection": "Codex SATCOM MCP registered and SDK tool calls verified. Public SATCOM does not invoke a paid model API.",
         "command": "codex -m gpt-6-astra",
-        "next": "Open the intended repository in Codex, select GPT-6 Astra, and use one current task packet."
+        "next": "Open the intended repository in Codex, select GPT-6 Astra, and use one current task packet.",
+        "unattended": false,
+        "rosterNote": "Backup only. Patrick moved SATCOM and RunDown development from Codex to Claude on 2026-12-22 to save Codex credits (his saved notes; see ops/2026-12-22-rundown-local-intelligence-handoff.md, codex PR #285)."
       },
       {
         "id": "claude",
@@ -271,7 +273,9 @@
         "availableForHandoff": true,
         "connection": "Claude native remote connector connected to SATCOM and displayed all four read-only tools on the remote laptop. Desktop Commander startup repair is a separate local check.",
         "command": null,
-        "next": "Read the Astra prompt and one relevant Kanban card, then continue the approved next step."
+        "next": "Read the Astra prompt and one relevant Kanban card, then continue the approved next step.",
+        "unattended": true,
+        "rosterNote": "Runs day-to-day in January (ops/2026-12-23-january-operating-plan.md); scheduled runs cover nights."
       },
       {
         "id": "grok",
@@ -282,7 +286,9 @@
         "availableForHandoff": true,
         "connection": "Grok CLI 1.0.5 passed SATCOM MCP handshake and discovered four tools. Grok Bot is a separate Cursor application; its launch inspection timed out. No model task was dispatched.",
         "command": "grok",
-        "next": "Confirm the Grok Bot app is accessible, or use the verified Grok CLI context connection; confirm model access before taking over."
+        "next": "Confirm the Grok Bot app is accessible, or use the verified Grok CLI context connection; confirm model access before taking over.",
+        "unattended": false,
+        "rosterNote": "The bots/ desks (Chief of Staff, Subscriber, Telecom, and the rest) answer when a chat is opened."
       },
       {
         "id": "cursor",
@@ -293,7 +299,9 @@
         "availableForHandoff": true,
         "connection": "SATCOM added to the local Cursor MCP configuration; pre-existing servers preserved. OpenAI/Claude models enabled in the picker; custom API key fields empty.",
         "command": null,
-        "next": "Open the intended repository in Cursor and confirm SATCOM tools in Customize. Use existing authorized model access."
+        "next": "Open the intended repository in Cursor and confirm SATCOM tools in Customize. Use existing authorized model access.",
+        "unattended": false,
+        "rosterNote": "Opened by an operator on a machine; backup for code work only."
       },
       {
         "id": "hermes",
@@ -304,7 +312,260 @@
         "availableForHandoff": false,
         "connection": "SATCOM Hermes health/models proxy timed out; local port 8793 refused connection. No Hermes CLI or installation found on this Mac. Ace is offline.",
         "command": null,
-        "next": "Restore and identify the intended Hermes host, verify the 2.0 installation and model, then register SATCOM MCP and verify a read-only tool call."
+        "next": "Restore and identify the intended Hermes host, verify the 2.0 installation and model, then register SATCOM MCP and verify a read-only tool call.",
+        "unattended": false,
+        "rosterNote": "Gateway on Ace serves its profiles since 2026-12-10, but the SATCOM web UI is parked (ops/2026-12-09-infra-review.md) and DEV-036 is open. Not on the roster until DEV-036 closes."
+      }
+    ],
+    "rosterSource": "https://github.com/idigitalpro1/codex/blob/main/docs/ops/satcom-function-roster.yaml",
+    "rosterStatus": "proposed until merged in codex",
+    "timezone": "America/Denver",
+    "shifts": [
+      {
+        "id": "A",
+        "name": "Day",
+        "start": "06:00",
+        "end": "14:00"
+      },
+      {
+        "id": "B",
+        "name": "Evening",
+        "start": "14:00",
+        "end": "22:00"
+      },
+      {
+        "id": "C",
+        "name": "Night",
+        "start": "22:00",
+        "end": "06:00"
+      }
+    ],
+    "functions": [
+      {
+        "id": "editorial",
+        "name": "Editorial and news desk",
+        "covers": "Stories, freshness, unique images, legal-notice labels, contributor copy",
+        "lanes": [
+          "deep-local",
+          "research"
+        ],
+        "coverage": {
+          "A": {
+            "primary": "grok",
+            "backup": "claude"
+          },
+          "B": {
+            "primary": "claude",
+            "backup": "grok"
+          },
+          "C": {
+            "primary": "claude",
+            "backup": "grok"
+          }
+        }
+      },
+      {
+        "id": "issue",
+        "name": "Issue production (Thursday)",
+        "covers": "Weekly Register-Call and Villager issues, PDFs, archive posting, publishing workflow",
+        "lanes": [
+          "issue-campaign-director",
+          "wrc-web-desk"
+        ],
+        "coverage": {
+          "A": {
+            "primary": "claude",
+            "backup": "grok"
+          },
+          "B": {
+            "primary": "grok",
+            "backup": "claude"
+          },
+          "C": {
+            "primary": "claude",
+            "backup": "astra"
+          }
+        }
+      },
+      {
+        "id": "subscriptions",
+        "name": "Subscriptions and renewals",
+        "covers": "Renewals, lapsed paid readers, postcards, offer copy; the subscriber Google Sheet is canonical (LOCK-014)",
+        "lanes": [
+          "subscriber",
+          "circulation-bot"
+        ],
+        "coverage": {
+          "A": {
+            "primary": "claude",
+            "backup": "grok"
+          },
+          "B": {
+            "primary": "claude",
+            "backup": "grok"
+          },
+          "C": {
+            "primary": "claude",
+            "backup": "grok"
+          }
+        }
+      },
+      {
+        "id": "billing",
+        "name": "Billing, invoices and books",
+        "covers": "Run Sheet tracking, open and overdue invoices, QuickBooks reconciliation; Becky records, agents read",
+        "lanes": [
+          "audrey"
+        ],
+        "coverage": {
+          "A": {
+            "primary": "claude",
+            "backup": "grok"
+          },
+          "B": {
+            "primary": "claude",
+            "backup": "grok"
+          },
+          "C": {
+            "primary": "claude",
+            "backup": "grok"
+          }
+        }
+      },
+      {
+        "id": "advertising",
+        "name": "Advertising and Partners in the Community",
+        "covers": "Partners in the Community (LOCK-012), ad slots, Shop Local listings, campaign kits",
+        "lanes": [
+          "issue-campaign-director"
+        ],
+        "coverage": {
+          "A": {
+            "primary": "grok",
+            "backup": "claude"
+          },
+          "B": {
+            "primary": "claude",
+            "backup": "grok"
+          },
+          "C": {
+            "primary": "claude",
+            "backup": "grok"
+          }
+        }
+      },
+      {
+        "id": "web",
+        "name": "Websites and reader journeys",
+        "covers": "registercall.com, thevillager.today, town and activity sites, SEO, search indexing",
+        "lanes": [
+          "wrc-web-desk",
+          "proxy",
+          "google-ops"
+        ],
+        "coverage": {
+          "A": {
+            "primary": "claude",
+            "backup": "astra"
+          },
+          "B": {
+            "primary": "claude",
+            "backup": "cursor"
+          },
+          "C": {
+            "primary": "claude",
+            "backup": "astra"
+          }
+        }
+      },
+      {
+        "id": "video",
+        "name": "Video desk",
+        "covers": "SATCOM Video Studio, URL-to-video desk, YouTube publishing (VIDEO_DESK_PLAN.md)",
+        "lanes": [
+          "google-ops"
+        ],
+        "coverage": {
+          "A": {
+            "primary": "claude",
+            "backup": "astra"
+          },
+          "B": {
+            "primary": "claude",
+            "backup": "astra"
+          },
+          "C": {
+            "primary": "claude",
+            "backup": "astra"
+          }
+        }
+      },
+      {
+        "id": "telecom",
+        "name": "Telecom and phones",
+        "covers": "3CX, Twilio, Chief Line, Aileen, renewal-call rules (LOCK-007, LOCK-022, LOCK-029)",
+        "lanes": [
+          "telecom"
+        ],
+        "coverage": {
+          "A": {
+            "primary": "grok",
+            "backup": "claude"
+          },
+          "B": {
+            "primary": "grok",
+            "backup": "claude"
+          },
+          "C": {
+            "primary": "claude",
+            "backup": "grok"
+          }
+        }
+      },
+      {
+        "id": "platform",
+        "name": "Platform, infrastructure and SATCOM",
+        "covers": "Hosting, Hetzner, Ace, Tailscale, SATCOM itself, Kanban, operator access",
+        "lanes": [
+          "chief-of-staff",
+          "proxy"
+        ],
+        "coverage": {
+          "A": {
+            "primary": "claude",
+            "backup": "astra"
+          },
+          "B": {
+            "primary": "claude",
+            "backup": "cursor"
+          },
+          "C": {
+            "primary": "claude",
+            "backup": "astra"
+          }
+        }
+      },
+      {
+        "id": "operations",
+        "name": "Operations and records",
+        "covers": "Codex upkeep, source of truth, weekly report, expansion gates, cross-desk coordination",
+        "lanes": [
+          "chief-of-staff"
+        ],
+        "coverage": {
+          "A": {
+            "primary": "claude",
+            "backup": "grok"
+          },
+          "B": {
+            "primary": "claude",
+            "backup": "grok"
+          },
+          "C": {
+            "primary": "claude",
+            "backup": "grok"
+          }
+        }
       }
     ]
   }
