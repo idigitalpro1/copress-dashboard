@@ -63,6 +63,8 @@ const nextConfig = {
         { source: '/subscribe-villager', destination: '/subscribe-villager/index.html' },
         { source: '/subscribe-villager/', destination: '/subscribe-villager/index.html' },
         { source: '/briefings/:date', destination: '/briefings/:date.html' },
+        { source: '/thevillager-publisher-inducted-campaign-kit', destination: '/thevillager-publisher-inducted-campaign-kit/index.html' },
+        { source: '/thevillager-publisher-inducted-campaign-kit/awards', destination: '/thevillager-publisher-inducted-campaign-kit/awards/index.html' },
         ...htmlPages.map(page => ({ source: `/${page}`, destination: `/${page}.html` })),
       ],
     };
