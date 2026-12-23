@@ -301,7 +301,7 @@
         "command": null,
         "next": "Open the intended repository in Cursor and confirm SATCOM tools in Customize. Use existing authorized model access.",
         "unattended": false,
-        "rosterNote": "Opened by an operator on a machine; backup for code work only."
+        "rosterNote": "Opened by an operator on a machine; code work only, so it holds no roster slot. Use it as a manual extra for a code card."
       },
       {
         "id": "hermes",
@@ -470,7 +470,7 @@
           },
           "B": {
             "primary": "claude",
-            "backup": "cursor"
+            "backup": "grok"
           },
           "C": {
             "primary": "claude",
@@ -537,7 +537,7 @@
           },
           "B": {
             "primary": "claude",
-            "backup": "cursor"
+            "backup": "grok"
           },
           "C": {
             "primary": "claude",
