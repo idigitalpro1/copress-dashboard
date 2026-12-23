@@ -1,8 +1,102 @@
-# copress-dashboard — The Publishing Spine
+# SATCOM — CoNews operations dashboard
 
-**Live:** https://copress-dashboard.vercel.app  
-**Stack:** Static HTML/CSS/JS · Vercel · GitHub auto-deploy  
+**Host (after Patrick GO):** https://satcom.conews.press  
+**Stack:** Next.js 15 · Clerk allowlist · Vercel team **5280-team** (Pro)  
 **Repo:** `idigitalpro1/copress-dashboard`
+
+SATCOM is the private operator console for the CoNews network (Black Hawk, Central City, Nederland, Georgetown, Idaho Springs). Public reader sites stay on Hetzner. This app does not depend on Hetzner, Ace, Tailscale, or a local Docker host at runtime.
+
+Campaign kits in this repo (including Hall of Fame) are static collateral, not SATCOM. Do not treat them as the operations app.
+
+Locked decisions YAML: `idigitalpro1/codex` `LOCKED_DECISIONS.yaml` **version 1**, git SHA `9148ef10a7d416fe6812519d9be1b4d65f62c87f` (file blob `62d4c5c1c61667d9371e2b874cf960ebd23be212`). Patrick decided 2026-11-29 that private/internal sites like SATCOM live on Vercel behind Clerk. This PR does not change DNS, Stripe, QR, or `/subscribe`. 5280menu projects stay paused; their custom domains are unchanged.
+
+## Deploy to Vercel team 5280-team
+
+Do **not** reuse or unpause the dead `5280menu` / `copress-dashboard` project (HTTP 402). Create a **new** project on team `5280-team`. Do not add the custom domain or change DNS until Patrick GO.
+
+1. In Vercel, team **5280-team** (Pro): **Add New… Project** from GitHub `idigitalpro1/copress-dashboard`.
+2. Framework preset: **Next.js**. Root directory: repo root. Build command: `npm run build`. Node.js **22.x**.
+3. Set environment variables (Preview + Production). Names only — values stay in the Vercel secret store, never git/chat/PRs. See the table below and `.env.example`.
+4. Deploy a Preview first. Confirm `/api/health` returns `{"ok":true,...}` and `/` redirects unsigned visitors to `/sign-in`.
+5. Remaining Patrick GO (not done in this PR): add domain `satcom.conews.press` to the new project, then change DNS away from Hetzner `2.29.20.177` to the Vercel targets Vercel shows.
+
+Local: `npm ci && npm test && npm run build`.
+
+### CI
+
+SATCOM checks:
+
+- GitHub Actions **SATCOM / test-and-build** (`npm test` + `npm run build`)
+- **Vercel – satcom** on team 5280-team (preview)
+
+**Vercel – copress-dashboard**, **Vercel – copress-dashboard-x53b**, and **Vercel – ricks-conews-press** are Git integrations on unpaid team 5280menu (`Account is blocked`). Those projects stay paused; custom domains are unchanged; preview deploys are disabled. The SATCOM workflow overwrites those GitHub commit statuses if the Vercel app still posts a failure.
+
+### Required env vars
+
+| Name | Purpose |
+| --- | --- |
+| `CLERK_PUBLISHABLE_KEY` | Clerk browser/publishable key (public by design). Alias: `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY`. |
+| `CLERK_SECRET_KEY` | Clerk secret. Server only. |
+| `ALLOWED_EMAILS` | Comma-separated verified emails that may enter SATCOM. Empty deny-all. |
+
+Clerk app: the shared instance used by billing.conews.press, the invoice manager, and NewsFlow. Add the Preview and Production SATCOM URLs to Clerk allowed origins / redirect URLs.
+
+### Video upload and studio (optional, but needed for `/video`)
+
+Browser uploads go **direct to Cloudinary** with a server signature. Video bytes do not pass through a Vercel function (4.5 MB body cap).
+
+| Name | Purpose |
+| --- | --- |
+| `CLOUDINARY_URL` | `cloudinary://<key>:<secret>@<cloud>` for signed uploads/delivery. Or set `CLOUDINARY_CLOUD_NAME` + `CLOUDINARY_API_KEY` + `CLOUDINARY_API_SECRET`. |
+| `CREATOR_UPLOAD_TOKENS` | Paul Hill phone-upload links. Format `paul-hill\|Paul Hill\|<token>`. Empty = no valid token links. |
+| `SATCOM_VIDEO_SUBMIT_USER` | Optional HTTP Basic user for `/video/submit` (maps to Paul Hill). |
+| `SATCOM_VIDEO_SUBMIT_PASSWORD` | Optional HTTP Basic password (32–128 chars) for `/video/submit`. |
+| `VIDEO_STUDIO_PASSWORD` | Enables `/api/studio` (12+ chars). The HTML page is still Clerk-gated. |
+| `VIDEO_STUDIO_UPLOAD_TYPE` | `authenticated` (default) or `upload`. |
+| `VIDEO_STUDIO_LANGUAGE` | Speech-to-text hint, default `en`. |
+
+### Live Intelligence assist (optional)
+
+| Name | Purpose |
+| --- | --- |
+| `GEMINI_KEY_COPY` | Studio captions/titles (`workload=copy`). **No `GEMINI_API_KEY` fallback.** |
+| `GEMINI_MODEL` | `gemini-3.5-flash` or `gemini-3.8-flash`. |
+| `XAI_API_KEY` | Grok copy / speech-to-text / Imagine. |
+| `XAI_MODEL` | Default `grok-4.7`. |
+| `XAI_IMAGE_MODEL` | Default `grok-imagine-image-2.0`. |
+| `GEMINI_KEY_VIDEO` | Not used by this Vercel app (Patrick's Omni queue). |
+| `GEMINI_KEY_HEALTH` | Not used by this Vercel app. |
+
+### Supabase Postgres (optional)
+
+Apply SQL yourself from `supabase/migrations/`. This app does not auto-migrate. RLS stays on; service role only.
+
+| Name | Purpose |
+| --- | --- |
+| `SUPABASE_URL` | Project URL. |
+| `SUPABASE_ANON_KEY` | Browser dashboard cards (editorial count). |
+| `SUPABASE_SERVICE_ROLE_KEY` | Server: Gemini usage/circuit, publish jobs, creator token table, video feed overlay. |
+
+Tables (all optional until applied): `gemini_usage`, `gemini_circuit`, `video_publish_jobs`, YouTube OAuth/quota, `video_publish_reviews` / audit, `video_feed_published`, `creator_upload_tokens`.
+
+### YouTube publish gate (optional; drafts only until Patrick GO)
+
+| Name | Purpose |
+| --- | --- |
+| `YOUTUBE_CLIENT_ID` | OAuth web client. |
+| `YOUTUBE_CLIENT_SECRET` | Server only. |
+| `YOUTUBE_TOKEN_ENC_KEY` | 64 hex chars (32-byte AES key). |
+| `YOUTUBE_REDIRECT_URI` | Must match Google authorized redirect. |
+| `YOUTUBE_DAILY_UPLOAD_CAP` | Editorial cap, default 6. |
+| `YOUTUBE_DEFAULT_PRIVACY` | `unlisted` (default) or `private`. |
+
+### Public vs Clerk-gated
+
+Operator HTML (`/`, `/codex`, `/kanban`, `/docs`, `/network`, `/newsletter`, `/apistore`, `/learn`, `/linear`, `/video`, `/video/studio`, …) requires Clerk + `ALLOWED_EMAILS`.
+
+Left public on purpose: `/sign-in`, `/api/health`, `/api/auth-config`, `/mcp` (LOCK-013 read-only context), `/api/videos` + `/video/embed` (published Paul Hill feed), `/video/upload/<token>` and `/video/submit` (token or `SATCOM_VIDEO_SUBMIT_*`), `/api/studio/youtube-callback`, `/subscribe-villager` and host `subscribe.thevillager.today` (LOCK-003).
+
+---
 
 Nest is the command center for copress.news — a Colorado mountain newspaper network covering Black Hawk, Central City, Nederland, Georgetown, and Idaho Springs.
 

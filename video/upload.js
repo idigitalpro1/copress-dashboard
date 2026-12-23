@@ -3,10 +3,17 @@ const CHUNK = 20 * 1024 * 1024;
 const MAX_BYTES = 4 * 1024 * 1024 * 1024;
 const ALLOWED_EXT = /\.(mp4|mov|m4v|webm|3gp|3gpp|mpeg|mpg|avi|qt)$/i;
 
+let submitBasic = '';
+
 function tokenFromPath() {
   const parts = location.pathname.replace(/\/+$/, '').split('/');
   if (parts[1] !== 'video' || parts[2] !== 'upload') return '';
   return decodeURIComponent(parts[3] || '');
+}
+
+function isSubmitPath() {
+  const path = location.pathname.replace(/\/+$/, '');
+  return path === '/video/submit' || path === '/video/upload';
 }
 
 function show(id) {
@@ -19,10 +26,12 @@ function deadEnd() {
 }
 
 async function api(op, payload = {}) {
+  const headers = { 'Content-Type': 'application/json', 'X-Creator-Upload': '1' };
+  if (submitBasic) headers.Authorization = 'Basic ' + submitBasic;
   const response = await fetch('/api/creator-upload', {
     method: 'POST',
     credentials: 'same-origin',
-    headers: { 'Content-Type': 'application/json', 'X-Creator-Upload': '1' },
+    headers,
     body: JSON.stringify({ op, token: tokenFromPath(), ...payload }),
   });
   let body = {};
@@ -139,19 +148,42 @@ async function sendFiles(files) {
   show('done');
 }
 
+async function openForm(creator) {
+  document.title = 'Send a clip | SATCOM';
+  $('creator-name').textContent = creator;
+  show('form');
+}
+
 async function boot() {
-  if (!tokenFromPath()) return deadEnd();
-  try {
-    const session = await api('session');
-    document.title = 'Send a clip | SATCOM';
-    $('creator-name').textContent = session.creator;
-    show('form');
-  } catch {
-    deadEnd();
+  if (tokenFromPath()) {
+    try {
+      const session = await api('session');
+      return openForm(session.creator);
+    } catch {
+      return deadEnd();
+    }
   }
+  if (!isSubmitPath()) return deadEnd();
+  $('boot-status').textContent = 'Sign in to send a clip.';
+  $('submit-login').hidden = false;
 }
 
 function wire() {
+  $('submit-login')?.addEventListener('submit', async e => {
+    e.preventDefault();
+    $('submit-login-error').textContent = '';
+    const user = $('submit-user').value.trim();
+    const pass = $('submit-password').value;
+    submitBasic = btoa(`${user}:${pass}`);
+    try {
+      const session = await api('session');
+      $('submit-login').hidden = true;
+      await openForm(session.creator);
+    } catch {
+      submitBasic = '';
+      $('submit-login-error').textContent = 'That sign-in is not available.';
+    }
+  });
   $('files').addEventListener('change', () => renderFields([...$('files').files]));
   $('upload-form').addEventListener('submit', async e => {
     e.preventDefault();

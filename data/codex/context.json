@@ -15,7 +15,7 @@
     {
       "layer": "Operator interface",
       "source": "idigitalpro1/copress-dashboard",
-      "implementation": "Static HTML, CSS and browser JavaScript on the existing Vercel copress-dashboard project."
+      "implementation": "Next.js operator dashboard for a new Vercel project on team 5280-team, behind Clerk and ALLOWED_EMAILS. No Hetzner, Ace, Tailscale or local Docker host at runtime."
     },
     {
       "layer": "Operations context MCP",
@@ -29,8 +29,8 @@
     },
     {
       "layer": "Existing integration boundary",
-      "source": "/apistore and /console/api/hermes/*",
-      "implementation": "API Vault is browser-local. The Hermes proxy points to codex.conews.press; its upstream health is not asserted by MCP health. Local Ace tools require separate host identity and authorization."
+      "source": "/apistore",
+      "implementation": "API Vault is browser-local. SATCOM does not proxy to Ace or Hetzner. Local operator tools are optional and separate from this host."
     }
   ],
   "routes": [

@@ -1,23 +1,66 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { needsGate, isEmailAllowed, getAllowedEmails, safeRedirectPath, denialResponse, checkRequest, isClerkConfigured } from '../lib/clerk-gate.js';
-import { config } from '../middleware.js';
+import { readFileSync } from 'node:fs';
+import { needsGate, isEmailAllowed, getAllowedEmails, safeRedirectPath, denialResponse, checkRequest, isClerkConfigured, MIDDLEWARE_MATCHER } from '../lib/clerk-gate.js';
 
 test('operator pages are gated; public surfaces are not', () => {
-  for (const p of ['/', '/index.html', '/apistore', '/apikeys', '/csv-manager', '/linear', '/newsletter', '/briefing', '/video/studio', '/api/whoami']) {
+  for (const p of ['/', '/index.html', '/apistore', '/apikeys', '/csv-manager', '/linear', '/newsletter', '/briefing', '/video/studio', '/api/whoami', '/codex', '/kanban', '/docs', '/network', '/learn', '/video', '/api/development-board', '/api/studio']) {
     assert.equal(needsGate('satcom.conews.press', p), true, p);
   }
-  for (const p of ['/mcp', '/api/mcp', '/api/health', '/codex', '/kanban', '/api/development-board', '/api/videos', '/video', '/video/upload/abc', '/api/creator-upload', '/api/studio/youtube-callback', '/subscribe-villager/', '/sign-in', '/api/auth-config']) {
+  for (const p of ['/mcp', '/api/mcp', '/api/health', '/api/videos', '/video/embed', '/video/upload/abc', '/api/creator-upload', '/api/studio/youtube-callback', '/subscribe-villager/', '/sign-in', '/api/auth-config', '/video/submit']) {
     assert.equal(needsGate('satcom.conews.press', p), false, p);
   }
 });
 
-test('subscribe.thevillager.today is never gated (LOCK-003)', () => {
+test('subscribe.thevillager.today only ungates the QR door (LOCK-003)', () => {
   assert.equal(needsGate('subscribe.thevillager.today', '/'), false);
+  assert.equal(needsGate('subscribe.thevillager.today', '/subscribe-villager/'), false);
+  for (const p of [
+    '/index.html',
+    '/data/wrc-billing-escalation-for-patrick.md',
+    '/briefings/2026-10-21.txt',
+    '/api/development-board',
+    '/apistore',
+  ]) {
+    assert.equal(needsGate('subscribe.thevillager.today', p), true, p);
+  }
 });
 
-test('middleware matcher covers every gated path', () => {
-  for (const p of ['/', '/apistore', '/video/studio', '/api/whoami']) assert.ok(config.matcher.includes(p), p);
+test('middleware matcher is a Next.js catch-all excluding static assets', () => {
+  assert.ok(Array.isArray(MIDDLEWARE_MATCHER) && MIDDLEWARE_MATCHER.length >= 1);
+  assert.match(MIDDLEWARE_MATCHER[0], /_next/);
+  assert.match(MIDDLEWARE_MATCHER[0], /css\|js/);
+  assert.doesNotMatch(MIDDLEWARE_MATCHER[0], /txt\|md\|json/);
+});
+
+test('operator documents are gated, not skipped as static assets', async () => {
+  const mw = readFileSync(new URL('../middleware.js', import.meta.url), 'utf8');
+  const sync = readFileSync(new URL('../scripts/sync-public.mjs', import.meta.url), 'utf8');
+  assert.match(mw, /woff2\?\|xml\|webmanifest/);
+  assert.doesNotMatch(mw, /txt\|md\|json/);
+  assert.match(sync, /'briefings'/);
+  assert.match(sync, /'showcase-prospects'/);
+  assert.match(sync, /'newsletter-drafts'/);
+  assert.match(sync, /lstatSync/);
+  assert.match(sync, /isSymbolicLink/);
+  assert.match(sync, /dereference: false/);
+  for (const p of [
+    '/briefings/2026-10-21.txt',
+    '/data/wrc-billing-escalation-for-patrick.md',
+    '/showcase-prospects/showcase-leads.json',
+  ]) {
+    assert.equal(needsGate('satcom.conews.press', p), true, p);
+    const unconfigured = denialResponse(
+      { kind: 'unconfigured' },
+      new Request('https://satcom.conews.press' + p),
+    );
+    assert.equal(unconfigured.status, 503, p);
+    const signedOut = denialResponse(
+      { kind: 'signed-out' },
+      new Request('https://satcom.conews.press' + p),
+    );
+    assert.equal(signedOut.status, 302, p);
+  }
 });
 
 test('allowlist: verified match only, case-insensitive, empty denies', () => {

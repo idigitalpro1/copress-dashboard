@@ -4,8 +4,8 @@ import { createServer } from 'node:http';
 import { readFileSync } from 'node:fs';
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { StreamableHTTPClientTransport } from '@modelcontextprotocol/sdk/client/streamableHttp.js';
-import handler from '../api/mcp.js';
-import health from '../api/health.js';
+import handler from '../handlers/mcp.js';
+import health from '../handlers/health.js';
 let server, base;
 before(async () => {
   server = createServer((req,res)=> req.url === '/api/health' ? health(req,res) : handler(req,res));
@@ -56,4 +56,13 @@ test('GET returns 405 with POST Allow header',async()=> { const r=await fetch(ba
 test('wrong content type is rejected',async()=>assert.equal((await fetch(base+'/mcp',{method:'POST',body:'{}'})).status,415));
 test('malformed JSON returns a protocol error',async()=> {const r=await fetch(base+'/mcp',{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json, text/event-stream'},body:'{'});assert.equal(r.status,400);});
 test('health declares its narrow scope and avoids caching',async()=> {const r=await fetch(base+'/api/health');const j=await r.json();assert.equal(j.upstreamChecks,false);assert.equal(j.scope,'public-read-only-context');assert.equal(r.headers.get('cache-control'),'no-store');});
-test('release preserves subscription host routing and Hermes proxy',()=> {const config=JSON.parse(readFileSync(new URL('../vercel.json',import.meta.url)));assert.ok(config.redirects.some(x=>x.has?.[0]?.value==='subscribe.thevillager.today' && x.destination==='/subscribe-villager/'));assert.ok(config.rewrites.some(x=>x.destination==='https://codex.conews.press/api/v1/platform/hermes/:path*'));});
+test('release preserves subscription host routing and does not proxy Hermes/Hetzner',()=> {
+  const config=JSON.parse(readFileSync(new URL('../vercel.json',import.meta.url)));
+  const nextCfg=readFileSync(new URL('../next.config.mjs',import.meta.url),'utf8');
+  assert.ok(config.redirects.some(x=>x.has?.[0]?.value==='subscribe.thevillager.today' && x.destination==='/subscribe-villager/'));
+  assert.equal(config.framework,'nextjs');
+  assert.equal(config.rewrites,undefined);
+  assert.doesNotMatch(JSON.stringify(config),/codex\.conews\.press|hermes/i);
+  assert.doesNotMatch(nextCfg,/codex\.conews\.press|2\.29\.20\.177|tailscale/i);
+  assert.match(nextCfg,/subscribe\.thevillager\.today/);
+});

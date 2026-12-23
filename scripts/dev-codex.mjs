@@ -1,11 +1,11 @@
 import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { resolve, extname } from 'node:path';
-import mcp from '../api/mcp.js';
-import health from '../api/health.js';
-import board from '../api/development-board.js';
-import videos from '../api/videos.js';
-import studio from '../api/studio/index.js';
+import mcp from '../handlers/mcp.js';
+import health from '../handlers/health.js';
+import board from '../handlers/development-board.js';
+import videos from '../handlers/videos.js';
+import studio from '../handlers/studio/index.js';
 const root = resolve(new URL('..', import.meta.url).pathname);
 createServer(async (req, res) => {
   const pathname = new URL(req.url, 'http://localhost').pathname;
