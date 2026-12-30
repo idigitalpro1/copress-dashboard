@@ -6,6 +6,7 @@
   "cards": [
     {
       "key": "DEV-001",
+      "function": "operations",
       "title": "Protect source of truth and traceable releases",
       "project": "Network",
       "column": "backlog",
@@ -21,6 +22,7 @@
     },
     {
       "key": "DEV-002",
+      "function": "advertising",
       "title": "Promote Partners in the Community",
       "project": "Network",
       "column": "backlog",
@@ -36,6 +38,7 @@
     },
     {
       "key": "DEV-003",
+      "function": "web",
       "title": "Verify Villager news discovery and reader journeys",
       "project": "Network",
       "column": "backlog",
@@ -51,6 +54,7 @@
     },
     {
       "key": "DEV-004",
+      "function": "editorial",
       "title": "Make editorial freshness and unique images repeatable",
       "project": "Network",
       "column": "backlog",
@@ -66,6 +70,7 @@
     },
     {
       "key": "DEV-005",
+      "function": "subscriptions",
       "title": "Protect renewal revenue and reconciliation",
       "project": "Network",
       "column": "backlog",
@@ -81,6 +86,7 @@
     },
     {
       "key": "DEV-006",
+      "function": "platform",
       "title": "Finish the shared platform configuration",
       "project": "Network",
       "column": "backlog",
@@ -96,6 +102,7 @@
     },
     {
       "key": "DEV-007",
+      "function": "platform",
       "title": "Make SATCOM and its development entry point dependable",
       "project": "Network",
       "column": "backlog",
@@ -111,6 +118,7 @@
     },
     {
       "key": "DEV-008",
+      "function": "web",
       "title": "Prove 5280.menu as the reference implementation",
       "project": "Network",
       "column": "backlog",
@@ -126,6 +134,7 @@
     },
     {
       "key": "DEV-009",
+      "function": "issue",
       "title": "Deliver a dependable Thursday publishing workflow",
       "project": "Network",
       "column": "backlog",
@@ -141,6 +150,7 @@
     },
     {
       "key": "DEV-010",
+      "function": "operations",
       "title": "Expand only after quality and delivery gates pass",
       "project": "Network",
       "column": "backlog",
@@ -156,6 +166,7 @@
     },
     {
       "key": "DEV-011",
+      "function": "web",
       "title": "Serve article text and metadata in initial HTML",
       "project": "RegisterCall",
       "column": "backlog",
@@ -171,6 +182,7 @@
     },
     {
       "key": "DEV-012",
+      "function": "web",
       "title": "Return genuine 404 for unknown routes",
       "project": "RegisterCall",
       "column": "backlog",
@@ -186,6 +198,7 @@
     },
     {
       "key": "DEV-013",
+      "function": "web",
       "title": "Close the remaining generic-route soft 404 gap",
       "project": "Villager",
       "column": "backlog",
@@ -201,6 +214,7 @@
     },
     {
       "key": "DEV-014",
+      "function": "advertising",
       "title": "Verify or withdraw sample real-estate offers",
       "project": "RegisterCall",
       "column": "backlog",
@@ -216,6 +230,7 @@
     },
     {
       "key": "DEV-015",
+      "function": "editorial",
       "title": "Correct stale current legal-notice labeling",
       "project": "RegisterCall",
       "column": "backlog",
@@ -231,6 +246,7 @@
     },
     {
       "key": "DEV-016",
+      "function": "advertising",
       "title": "Separate sample Shop Local listings from verified businesses",
       "project": "RegisterCall",
       "column": "backlog",
@@ -246,6 +262,7 @@
     },
     {
       "key": "DEV-017",
+      "function": "subscriptions",
       "title": "Reconcile subscriber offer copy with canonical plans",
       "project": "RegisterCall",
       "column": "backlog",
@@ -261,6 +278,7 @@
     },
     {
       "key": "DEV-018",
+      "function": "editorial",
       "title": "Refresh archive and editorial publication cadence",
       "project": "RegisterCall",
       "column": "backlog",
@@ -276,6 +294,7 @@
     },
     {
       "key": "DEV-019",
+      "function": "advertising",
       "title": "Add Partners in the Community as the named commercial path",
       "project": "RegisterCall",
       "column": "backlog",
@@ -291,6 +310,7 @@
     },
     {
       "key": "DEV-020",
+      "function": "editorial",
       "title": "Generate unique artwork during future publishing",
       "project": "Villager",
       "column": "backlog",
@@ -306,6 +326,7 @@
     },
     {
       "key": "DEV-021",
+      "function": "web",
       "title": "Verify Google News indexing in Search Console",
       "project": "Villager",
       "column": "backlog",
@@ -321,6 +342,7 @@
     },
     {
       "key": "DEV-022",
+      "function": "editorial",
       "title": "Replace unsupported sample listings and public notices",
       "project": "Villager",
       "column": "backlog",
@@ -336,6 +358,7 @@
     },
     {
       "key": "DEV-023",
+      "function": "platform",
       "title": "Deploy the development Kanban board",
       "project": "SATCOM",
       "column": "active",
@@ -351,6 +374,7 @@
     },
     {
       "key": "DEV-024",
+      "function": "platform",
       "title": "Harden Kanban durability and write authorization",
       "project": "SATCOM",
       "column": "backlog",
@@ -366,6 +390,7 @@
     },
     {
       "key": "DEV-025",
+      "function": "platform",
       "title": "Replace unverified operating-card readiness states",
       "project": "SATCOM",
       "column": "backlog",
@@ -381,6 +406,7 @@
     },
     {
       "key": "DEV-026",
+      "function": "platform",
       "title": "Resolve the separate conews.press/codex route",
       "project": "SATCOM",
       "column": "backlog",
@@ -396,6 +422,7 @@
     },
     {
       "key": "DEV-027",
+      "function": "platform",
       "title": "Review duplicate linked Vercel project blocks",
       "project": "SATCOM",
       "column": "backlog",
@@ -411,6 +438,7 @@
     },
     {
       "key": "DEV-028",
+      "function": "platform",
       "title": "Restore access to ACE Studio",
       "project": "Ace",
       "column": "backlog",
@@ -426,6 +454,7 @@
     },
     {
       "key": "DEV-029",
+      "function": "platform",
       "title": "Set up provider access without unnecessary token spending",
       "project": "Cursor",
       "column": "backlog",
@@ -441,6 +470,7 @@
     },
     {
       "key": "DEV-030",
+      "function": "operations",
       "title": "Refresh active Markdown and source-of-truth guidance",
       "project": "Network",
       "column": "active",
@@ -456,6 +486,7 @@
     },
     {
       "key": "DEV-031",
+      "function": "operations",
       "title": "Install token-efficient task rules",
       "project": "Network",
       "column": "active",
@@ -471,6 +502,7 @@
     },
     {
       "key": "DEV-032",
+      "function": "platform",
       "title": "Verify the released Codex hub and public MCP",
       "project": "SATCOM",
       "column": "done",
@@ -486,6 +518,7 @@
     },
     {
       "key": "DEV-033",
+      "function": "editorial",
       "title": "Ship news refinement and six unique generated images",
       "project": "Villager",
       "column": "done",
@@ -501,6 +534,7 @@
     },
     {
       "key": "PROV-501",
+      "function": "platform",
       "title": "Add SATCOM CoNews ownership board cards",
       "project": "Legacy sprint",
       "column": "backlog",
@@ -516,6 +550,7 @@
     },
     {
       "key": "PROV-502",
+      "function": "web",
       "title": "Create town rollout data source",
       "project": "Legacy sprint",
       "column": "backlog",
@@ -531,6 +566,7 @@
     },
     {
       "key": "PROV-503",
+      "function": "advertising",
       "title": "Add Shop Local directory schema export",
       "project": "Legacy sprint",
       "column": "backlog",
@@ -546,6 +582,7 @@
     },
     {
       "key": "PROV-504",
+      "function": "web",
       "title": "Create SEO pillar template pack",
       "project": "Legacy sprint",
       "column": "backlog",
@@ -561,6 +598,7 @@
     },
     {
       "key": "PROV-505",
+      "function": "editorial",
       "title": "Add contributor onboarding CTA pattern",
       "project": "Legacy sprint",
       "column": "backlog",
@@ -576,6 +614,7 @@
     },
     {
       "key": "PROV-506",
+      "function": "advertising",
       "title": "Create advertiser campaign kit page",
       "project": "Legacy sprint",
       "column": "backlog",
@@ -591,6 +630,7 @@
     },
     {
       "key": "PROV-507",
+      "function": "issue",
       "title": "Prototype weekly edition payload",
       "project": "Legacy sprint",
       "column": "backlog",
@@ -606,6 +646,7 @@
     },
     {
       "key": "PROV-508",
+      "function": "platform",
       "title": "Add progress monitor card to SATCOM",
       "project": "Legacy sprint",
       "column": "backlog",
@@ -621,6 +662,7 @@
     },
     {
       "key": "DEV-034",
+      "function": "platform",
       "title": "Configure Astra primary and direct fallback prompts",
       "project": "SATCOM",
       "column": "active",
@@ -636,6 +678,7 @@
     },
     {
       "key": "DEV-035",
+      "function": "platform",
       "title": "Repair laptop Claude Desktop Commander and connect SATCOM",
       "project": "Cursor",
       "column": "active",
@@ -651,6 +694,7 @@
     },
     {
       "key": "DEV-036",
+      "function": "platform",
       "title": "Restore identified Hermes 2.0 server access",
       "project": "SATCOM",
       "column": "blocked",
@@ -666,6 +710,7 @@
     },
     {
       "key": "DEV-037",
+      "function": "web",
       "title": "Develop news-site GUI and content together",
       "project": "Network",
       "column": "backlog",
@@ -681,6 +726,7 @@
     },
     {
       "key": "DEV-038",
+      "function": "web",
       "title": "Develop town-site and activity-page reference journeys",
       "project": "Network",
       "column": "backlog",
@@ -696,6 +742,7 @@
     },
     {
       "key": "DEV-039",
+      "function": "issue",
       "title": "Review headless PDF publishing refactoring sequence",
       "project": "Network",
       "column": "review",
