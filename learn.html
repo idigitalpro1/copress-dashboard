@@ -4,30 +4,37 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>copress.news — SATCO Academy</title>
+<link rel="icon" href="/brand/nest/favicon.svg" type="image/svg+xml"><link rel="icon" href="/brand/nest/favicon-32.png" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="/brand/nest/apple-touch-icon.png"><meta name="theme-color" content="#070c14">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Playfair+Display:wght@700;900&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
 /* ── Reset & Base ─────────────────────────────────────────────────── */
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 :root {
-  --bg:       #0b0f1a;
-  --surface:  #131929;
-  --surface2: #1a2236;
-  --border:   #253047;
-  --text:     #e8edf5;
-  --muted:    #7a8aaa;
-  --gold:     #f5c842;
-  --green:    #22d3a0;
-  --red:      #f05a5a;
-  --blue:     #5b8ef5;
-  --purple:   #a67cf8;
-  --orange:   #f8834f;
-  --pink:     #f472b6;
-  --r:        14px;
-  --r-sm:     8px;
-  --font:     'Space Grotesk', system-ui, sans-serif;
-  --serif:    'Playfair Display', Georgia, serif;
-  --mono:     'JetBrains Mono', monospace;
+  /* Nest design system (brand/nest/tokens.json, theme "nest") */
+  --bg:       #070c14;   /* bg */
+  --surface:  #0d1520;   /* surface */
+  --surface2: #111d2e;   /* surface-hi */
+  --navy:     #0a1628;   /* navy */
+  --border:   #c8a84b1a; /* border */
+  --border-hi:#c8a84b59; /* border-hi */
+  --text:     #e2ddd5;   /* ink */
+  --muted:    #8a8480;   /* ink-mid */
+  --gold:     #c8a84b;   /* gold */
+  --gold-pale:#e8d49a;   /* gold-pale */
+  --on-gold:  #080c14;   /* on-gold */
+  --green:    #27ae60;   /* ok */
+  --red:      #e0574a;   /* red-text */
+  --red-fill: #c0392b;   /* red */
+  --blue:     #c8a84b;   /* interactive accent: gold (was blue) */
+  --purple:   #e8d49a;   /* gold-pale (was purple) */
+  --orange:   #f39c12;   /* warn (was orange) */
+  --pink:     #e8d49a;   /* gold-pale (was pink) */
+  --r:        12px;      /* radius-xl */
+  --r-sm:     5px;       /* radius-lg */
+  --font:     "DM Sans", system-ui, sans-serif;
+  --serif:    "Playfair Display", Georgia, "Times New Roman", serif;
+  --mono:     "DM Mono", ui-monospace, monospace;
 }
 
 body {
@@ -65,7 +72,7 @@ body {
   font-size: .85rem;
   padding: 6px 14px;
   border: 1px solid var(--border);
-  border-radius: 20px;
+  border-radius: var(--r-sm);
   transition: all .2s;
 }
 .nav-back:hover { color: var(--text); border-color: var(--blue); }
@@ -79,10 +86,11 @@ body {
 .xp-val     { color: var(--gold); }
 .level-badge {
   padding: 3px 10px;
-  border-radius: 20px;
+  border-radius: var(--r-sm);
   font-size: .75rem;
   font-weight: 600;
-  background: linear-gradient(135deg, var(--purple), var(--blue));
+  background: var(--gold);
+  color: var(--on-gold);
 }
 #player-name-display { font-size: .85rem; color: var(--muted); }
 
@@ -103,6 +111,7 @@ body {
   padding: 48px 0 24px;
 }
 #view-home .hero-eyebrow {
+  font-family: var(--mono);
   font-size: .75rem;
   letter-spacing: .15em;
   text-transform: uppercase;
@@ -112,7 +121,7 @@ body {
 #view-home .hero-title {
   font-family: var(--serif);
   font-size: clamp(2.5rem, 6vw, 4rem);
-  background: linear-gradient(135deg, var(--gold) 0%, var(--orange) 50%, var(--pink) 100%);
+  background: linear-gradient(135deg, var(--gold) 0%, var(--gold-pale) 50%, var(--gold) 100%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;
@@ -153,8 +162,8 @@ body {
 .setup-input:focus { border-color: var(--blue); }
 .btn-primary {
   padding: 10px 20px;
-  background: linear-gradient(135deg, var(--blue), var(--purple));
-  color: #fff;
+  background: var(--gold);
+  color: var(--on-gold);
   border: none;
   border-radius: var(--r-sm);
   font-family: var(--font);
@@ -169,8 +178,8 @@ body {
 
 /* Daily challenge banner */
 .daily-banner {
-  background: linear-gradient(135deg, #1a1442 0%, #14302b 100%);
-  border: 1px solid #2a3855;
+  background: linear-gradient(135deg, var(--navy) 0%, var(--surface) 100%);
+  border: 1px solid var(--border-hi);
   border-radius: var(--r);
   padding: 22px 28px;
   display: flex;
@@ -186,7 +195,7 @@ body {
   content: '';
   position: absolute;
   top: 0; left: 0; right: 0; bottom: 0;
-  background: linear-gradient(135deg, rgba(245,200,66,.05), rgba(34,211,160,.05));
+  background: linear-gradient(135deg, rgba(200,168,75,.05), rgba(39,174,96,.05));
   pointer-events: none;
 }
 .daily-banner:hover { transform: translateY(-2px); box-shadow: 0 8px 32px rgba(0,0,0,.4); }
@@ -196,11 +205,11 @@ body {
 .daily-info p  { color: var(--muted); font-size: .85rem; }
 .daily-cta {
   padding: 10px 22px;
-  background: linear-gradient(135deg, var(--gold), var(--orange));
-  color: #0b0f1a;
+  background: linear-gradient(135deg, var(--gold), var(--gold-pale));
+  color: var(--on-gold);
   font-weight: 700;
   border: none;
-  border-radius: 20px;
+  border-radius: var(--r-sm);
   font-family: var(--font);
   font-size: .9rem;
   cursor: pointer;
@@ -211,6 +220,7 @@ body {
 
 /* ── Deck Grid ───────────────────────────────────────────────────── */
 .section-title {
+  font-family: var(--mono);
   font-size: .7rem;
   letter-spacing: .15em;
   text-transform: uppercase;
@@ -265,8 +275,8 @@ body {
   transition: width .5s ease;
 }
 .deck-mastered {
-  background: rgba(34,211,160,.08);
-  border-color: rgba(34,211,160,.4);
+  background: rgba(39,174,96,.08);
+  border-color: rgba(39,174,96,.4);
 }
 .deck-mastered .deck-name::after {
   content: ' ✓';
@@ -319,13 +329,17 @@ body {
 }
 .badge-item.earned {
   border-color: var(--gold);
-  background: rgba(245,200,66,.05);
+  background: rgba(200,168,75,.05);
 }
 .badge-item:hover { transform: translateY(-2px); }
 .badge-icon { font-size: 2rem; margin-bottom: 8px; }
 .badge-name { font-size: .8rem; font-weight: 600; margin-bottom: 4px; }
 .badge-desc { font-size: .7rem; color: var(--muted); line-height: 1.3; }
-.badge-locked { opacity: .35; }
+.badge-locked .badge-icon { opacity: .35; filter: grayscale(1); }
+.badge-locked { border-style: dashed; }
+/* Nest: module colors are card rules only, never text */
+.deck-count a { color: var(--gold) !important; }
+#study-deck-name { color: var(--gold-pale) !important; }
 
 /* ── Card Study View ─────────────────────────────────────────────── */
 #view-study .study-header {
@@ -347,7 +361,7 @@ body {
 .study-progress-bar {
   height: 100%;
   border-radius: 3px;
-  background: linear-gradient(90deg, var(--blue), var(--purple));
+  background: linear-gradient(90deg, var(--gold), var(--gold-pale));
   transition: width .4s ease;
 }
 
@@ -391,6 +405,7 @@ body {
   border-color: var(--green);
 }
 .card-deck-label {
+  font-family: var(--mono);
   font-size: .7rem;
   letter-spacing: .12em;
   text-transform: uppercase;
@@ -422,6 +437,7 @@ body {
   margin-top: 16px;
 }
 .card-a-label {
+  font-family: var(--mono);
   font-size: .7rem;
   letter-spacing: .12em;
   text-transform: uppercase;
@@ -474,8 +490,8 @@ body {
   align-items: center;
   gap: 8px;
 }
-.btn-correct { background: var(--green); color: #0b1a14; }
-.btn-wrong   { background: var(--red);   color: #fff; }
+.btn-correct { background: var(--green); color: var(--on-gold); }
+.btn-wrong   { background: var(--red-fill); color: #fff; }
 .btn-correct:hover { opacity: .9; transform: scale(1.02); }
 .btn-wrong:hover   { opacity: .9; transform: scale(1.02); }
 
@@ -485,7 +501,7 @@ body {
   border: 1px solid var(--border);
   color: var(--muted);
   padding: 8px 20px;
-  border-radius: 20px;
+  border-radius: var(--r-sm);
   font-family: var(--font);
   font-size: .82rem;
   cursor: pointer;
@@ -517,7 +533,7 @@ body {
 .complete-title {
   font-family: var(--serif);
   font-size: 2.8rem;
-  background: linear-gradient(135deg, var(--gold), var(--orange));
+  background: linear-gradient(135deg, var(--gold), var(--gold-pale));
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;
@@ -552,12 +568,12 @@ body {
 
 /* New badges earned */
 .new-badges { margin-bottom: 36px; }
-.new-badges h3 { margin-bottom: 16px; font-size: .85rem; color: var(--gold); letter-spacing: .08em; text-transform: uppercase; }
+.new-badges h3 { font-family: var(--mono); font-weight: 500; margin-bottom: 16px; font-size: .85rem; color: var(--gold); letter-spacing: .08em; text-transform: uppercase; }
 .new-badge-row { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
 .new-badge {
-  background: linear-gradient(135deg, rgba(245,200,66,.1), rgba(248,131,79,.1));
+  background: linear-gradient(135deg, rgba(200,168,75,.1), rgba(243,156,18,.1));
   border: 1px solid var(--gold);
-  border-radius: 12px;
+  border-radius: var(--r);
   padding: 12px 20px;
   display: flex;
   align-items: center;
@@ -641,14 +657,26 @@ body {
 .levelup-title { font-family: var(--serif); font-size: 2.5rem; color: var(--gold); margin-bottom: 24px; }
 .levelup-close {
   padding: 10px 28px;
-  background: linear-gradient(135deg, var(--gold), var(--orange));
-  color: #0b0f1a;
+  background: linear-gradient(135deg, var(--gold), var(--gold-pale));
+  color: var(--on-gold);
   border: none;
-  border-radius: 20px;
+  border-radius: var(--r-sm);
   font-family: var(--font);
   font-weight: 700;
   cursor: pointer;
   font-size: .9rem;
+}
+
+/* ── Focus + motion (Nest) ───────────────────────────────────────── */
+:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+.setup-input:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: .01ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+  }
 }
 
 /* ── Responsive ──────────────────────────────────────────────────── */
@@ -811,7 +839,7 @@ const DECKS = [
     id: 'ai-stack',
     name: 'AI Stack & Routing',
     emoji: '🤖',
-    color: '#5b8ef5',
+    color: '#8ab4f8', /* cat-ai-studio */
     desc: 'Models, tiers, routing policy, cost management',
     source: 'LOCAL_AI_ROUTING_POLICY.md',
     sourceUrl: 'https://github.com/idigitalpro1/copress-dashboard/blob/main/docs/LOCAL_AI_ROUTING_POLICY.md',
@@ -834,7 +862,7 @@ const DECKS = [
     id: 'editorial',
     name: 'Editorial Workflow',
     emoji: '🗞️',
-    color: '#f5c842',
+    color: '#c8a84b', /* cat-editorial */
     desc: 'PDF pipeline, WordPress publishing, content rules',
     source: 'CONTENT_PIPELINE.md + CLAUDE.md',
     sourceUrl: 'https://github.com/idigitalpro1/copress-dashboard/blob/main/docs/CONTENT_PIPELINE.md',
@@ -857,7 +885,7 @@ const DECKS = [
     id: 'platform',
     name: 'Platform Overview',
     emoji: '🏔️',
-    color: '#22d3a0',
+    color: '#27ae60', /* cat-network */
     desc: 'Towns, modules, dashboard, copress stack',
     source: 'CLAUDE.md + dashboard docs',
     sourceUrl: 'https://github.com/idigitalpro1/copress-dashboard',
@@ -880,7 +908,7 @@ const DECKS = [
     id: 'newsletter',
     name: 'Newsletter & Sendy',
     emoji: '📧',
-    color: '#f8834f',
+    color: '#e8794a', /* cat-postcards */
     desc: 'Sendy setup, subscriber lists, campaign workflow',
     source: 'NEWSLETTER_SENDY_WORKFLOW.md',
     sourceUrl: 'https://github.com/idigitalpro1/copress-dashboard/blob/main/docs/NEWSLETTER_SENDY_WORKFLOW.md',
@@ -901,7 +929,7 @@ const DECKS = [
     id: 'infra',
     name: 'Infrastructure & Endpoints',
     emoji: '⚙️',
-    color: '#a67cf8',
+    color: '#d946ef', /* cat-admin */
     desc: 'Servers, ports, SSH, DNS, Docker, deploy commands',
     source: 'ENDPOINTS_CHEATSHEET.md + CLAUDE.md',
     sourceUrl: 'https://github.com/idigitalpro1/copress-dashboard/blob/main/docs/ENDPOINTS_CHEATSHEET.md',
@@ -924,7 +952,7 @@ const DECKS = [
     id: 'api-tools',
     name: 'APIs & Integrations',
     emoji: '🔌',
-    color: '#f472b6',
+    color: '#f472b6', /* cat-stationery */
     desc: 'Stripe, Supabase, Sendy, Twilio, Apify, MCP protocol',
     source: 'CLAUDE.md + ENDPOINTS_CHEATSHEET.md',
     sourceUrl: 'https://github.com/idigitalpro1/copress-dashboard',
@@ -1171,7 +1199,7 @@ function startDaily() {
   // 10 random cards from all decks
   const pool = DECKS.flatMap(d => d.cards.map(c => ({ ...c, deckId: d.id, deckName: d.name, deckColor: d.color, source: d.source, sourceUrl: d.sourceUrl })));
   const cards = shuffle(pool).slice(0, 10);
-  const fakeDeck = { id: 'daily', name: '⚡ SATCO Daily Quick', color: '#f5c842', source: 'All Decks', sourceUrl: '#' };
+  const fakeDeck = { id: 'daily', name: '⚡ SATCO Daily Quick', color: '#c8a84b', source: 'All Decks', sourceUrl: '#' };
   beginSession(fakeDeck, cards, true);
 }
 
@@ -1246,7 +1274,7 @@ function answer(correct) {
   } else {
     xp = 2; // consolation XP for trying
     session.wrong++;
-    xpBurst(xp, '+' + xp, '#f05a5a');
+    xpBurst(xp, '+' + xp, '#e0574a');
   }
   session.xpEarned += xp;
   st.totalXP += xp;
@@ -1305,7 +1333,7 @@ function endSession() {
     st.dailyCompleted = (st.dailyCompleted || 0) + 1;
     st.totalXP += 50; // daily bonus
     session.xpEarned += 50;
-    xpBurst(50, '⚡ +50 Daily Bonus!', '#f5c842');
+    xpBurst(50, '⚡ +50 Daily Bonus!', '#c8a84b');
   }
 
   // Update leaderboard entry
@@ -1393,7 +1421,7 @@ function toast(msg) {
   }, 2800);
 }
 
-function xpBurst(xp, label, color = '#f5c842') {
+function xpBurst(xp, label, color = '#c8a84b') {
   const el = document.createElement('div');
   el.className = 'xp-burst';
   el.style.color = color;
