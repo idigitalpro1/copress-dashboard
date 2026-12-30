@@ -175,8 +175,8 @@ td[contenteditable="true"]:focus { background: rgba(20,184,166,.12); box-shadow:
       <input id="csv-upload" type="file" accept=".csv,text/csv">
     </div>
     <div class="notice">
-      <strong>Local-only manager.</strong>
-      Edits are stored in this browser until exported. This page does not write to Supabase, Sendy, Stripe, or production systems.
+      <strong>Quick look only.</strong>
+      Edits to the bundled files are stored in this browser. An uploaded file stays in this tab and is gone when you close it. Use <a href="#list-desk"><u>Saved lists</u></a> for contact lists. This page does not write to Supabase, Sendy, Stripe, or production systems.
     </div>
   </aside>
 
@@ -229,6 +229,10 @@ td[contenteditable="true"]:focus { background: rgba(20,184,166,.12); box-shadow:
           Select a SATCOM packet from the left rail, or upload a local CSV file.
         </div>
       </div>
+    </section>
+
+    <section class="panel" id="list-desk" style="margin-top:28px" aria-live="polite">
+      <div class="panel-head"><div><div class="panel-title">Saved lists</div><div class="panel-note">Checking your access...</div></div></div>
     </section>
   </main>
 </div>
@@ -402,6 +406,8 @@ function loadUploadedFile(file) {
 
 function saveDraft() {
   if (!activeKey) return;
+  // An uploaded file can hold real people, so it is never written to this browser's storage.
+  if (activeKey.startsWith('upload:')) return updateStatus('this tab only');
   savedStates[activeKey] = {
     name: activeName,
     path: activePath,
@@ -593,6 +599,7 @@ async function copyJson() {
 }
 
 function writeHandoff() {
+  if (activeKey.startsWith('upload:')) return toast('Uploaded files are not kept in this browser. Use Saved lists.');
   const payload = {
     source: activeName,
     path: activePath,
@@ -646,6 +653,7 @@ loadSource(SOURCES[0]).catch(error => {
   toast(error.message);
 });
 </script>
+<script type="module" src="/js/list-desk.mjs"></script>
 <script src="/js/clerk-auth.js" data-clerk-mode="userbutton" defer></script>
 </body>
 </html>
