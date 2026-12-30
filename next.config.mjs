@@ -1,12 +1,16 @@
 const htmlPages = [
   'apistore', 'briefing', 'codex', 'csv-manager', 'docs', 'kanban', 'learn',
   'linear', 'network', 'newsletter', 'portfolio', 'privacy', 'sign-in',
+  'co-sportsbook-bonuses', 'computer-aperture-amd', 'le-grand-book', 'media-kit-5280-2016-2017',
 ];
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   poweredByHeader: false,
   trailingSlash: false,
+  // Static folders (campaign kits, dashboards) use relative links, so '/kit/' must keep its slash
+  // and serve '/kit/index.html'. Slash-less page routes are redirected explicitly below.
+  skipTrailingSlashRedirect: true,
   serverExternalPackages: ['@modelcontextprotocol/sdk', '@clerk/backend', 'zod'],
   outputFileTracingIncludes: {
     '/api/mcp': ['./data/codex/**/*', './lib/**/*'],
@@ -43,6 +47,7 @@ const nextConfig = {
         permanent: false,
       },
       { source: '/data/video-feed.json', destination: '/api/videos', permanent: false },
+      { source: `/:page(${htmlPages.join('|')}|apikeys)/`, destination: '/:page', permanent: false },
     ];
   },
   async rewrites() {
@@ -64,6 +69,8 @@ const nextConfig = {
         { source: '/subscribe-villager/', destination: '/subscribe-villager/index.html' },
         { source: '/briefings/:date', destination: '/briefings/:date.html' },
         ...htmlPages.map(page => ({ source: `/${page}`, destination: `/${page}.html` })),
+        // Folder index for static kits/dashboards: '/a/' and '/a/b/c/' -> '.../index.html'.
+        { source: '/:path+/', destination: '/:path+/index.html' },
       ],
     };
   },
