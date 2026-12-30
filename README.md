@@ -1,35 +1,41 @@
 # SATCOM — CoNews operations dashboard
 
-**Host (after Patrick GO):** https://satcom.conews.press  
-**Stack:** Next.js 15 · Clerk allowlist · Vercel team **5280-team** (Pro)  
-**Repo:** `idigitalpro1/copress-dashboard`
+**Current operator host:** `https://mac-studio.tailf9054.ts.net` behind Tailscale
 
-SATCOM is the private operator console for the CoNews network (Black Hawk, Central City, Nederland, Georgetown, Idaho Springs). Public reader sites stay on Hetzner. This app does not depend on Hetzner, Ace, Tailscale, or a local Docker host at runtime.
+**Intended operator name:** `satcom.admin.conews.press` (routing awaits a separate Patrick GO)
 
-Campaign kits in this repo (including Hall of Fame) are static collateral, not SATCOM. Do not treat them as the operations app.
+**Source:** `idigitalpro1/copress-dashboard`
 
-Locked decisions YAML: `idigitalpro1/codex` `LOCKED_DECISIONS.yaml` **version 1**, git SHA `9148ef10a7d416fe6812519d9be1b4d65f62c87f` (file blob `62d4c5c1c61667d9371e2b874cf960ebd23be212`). Patrick decided 2026-11-29 that private/internal sites like SATCOM live on Vercel behind Clerk. This PR does not change DNS, Stripe, QR, or `/subscribe`. 5280menu projects stay paused; their custom domains are unchanged.
+**Runtime:** Next.js 15 · Clerk allowlist · Ace Mac Studio Docker Compose `satcom` project
 
-## Deploy to Vercel team 5280-team
+SATCOM is the private operator console for the CoNews network. The public
+`satcom.conews.press` pages are a separate legacy surface with no approved
+retirement decision. Campaign kits in this repo are static collateral, not the
+operator service.
 
-Do **not** reuse or unpause the dead `5280menu` / `copress-dashboard` project (HTTP 402). Create a **new** project on team `5280-team`. Do not add the custom domain or change DNS until Patrick GO.
+The canonical lock is `idigitalpro1/codex` `LOCKED_DECISIONS.yaml`, version
+`1`, blob SHA `835193fcb070c23fa134c50bf7decbaf8d9842ec`. `LOCK-030`
+supersedes the older Vercel host plan in this repository. `LOCK-006` requires a
+preview before production, and `LOCK-017` requires a narrowly scoped GO for
+routing, credentials, deployment, or retirement. Do not change the old public
+hostname while preparing the operator service.
 
-1. In Vercel, team **5280-team** (Pro): **Add New… Project** from GitHub `idigitalpro1/copress-dashboard`.
-2. Framework preset: **Next.js**. Root directory: repo root. Build command: `npm run build`. Node.js **22.x**.
-3. Set environment variables (Preview + Production). Names only — values stay in the Vercel secret store, never git/chat/PRs. See the table below and `.env.example`.
-4. Deploy a Preview first. Confirm `/api/health` returns `{"ok":true,...}` and `/` redirects unsigned visitors to `/sign-in`.
-5. Remaining Patrick GO (not done in this PR): add domain `satcom.conews.press` to the new project, then change DNS away from Hetzner `2.29.20.177` to the Vercel targets Vercel shows.
+## Preview and release
 
-Local: `npm ci && npm test && npm run build`.
+Develop in a clean branch from this source repository. Run `npm test` and
+`npm run build` in an isolated preview environment with credentials from the
+approved secret store. Verify Clerk sign-in, `/api/health`, `/api/development-board`,
+and `/api/hermes/*` with preview fixtures before proposing a production release.
+The Mac runtime snapshots under `/Users/Ace/Docker/satcom*` are release targets,
+not canonical source checkouts. Release only after review and a specific GO;
+update the Compose `satcom` project and Tailscale Serve route in that approved
+release window.
 
 ### CI
 
-SATCOM checks:
-
-- GitHub Actions **SATCOM / test-and-build** (`npm test` + `npm run build`)
-- **Vercel – satcom** on team 5280-team (preview)
-
-**Vercel – copress-dashboard**, **Vercel – copress-dashboard-x53b**, and **Vercel – ricks-conews-press** are Git integrations on unpaid team 5280menu (`Account is blocked`). Those projects stay paused; custom domains are unchanged; preview deploys are disabled. The SATCOM workflow overwrites those GitHub commit statuses if the Vercel app still posts a failure.
+GitHub Actions `SATCOM / test-and-build` runs the Node tests and Next build.
+Local unit tests can run with `node --test tests/*.test.mjs`; Next build requires
+the project dependencies present in the isolated preview workspace.
 
 ### Required env vars
 
@@ -111,11 +117,11 @@ Nest is the command center for copress.news — a Colorado mountain newspaper ne
 
 ## September 7 operations upgrade
 
-The publisher-selected SATCOM host is **https://satcom.conews.press**. Open **[/codex](https://satcom.conews.press/codex)** for architecture, ten priorities, MCP setup and new Grok/release/Partners prompts. Partners in the Community is the primary advertising and sponsorship platform. Work directly without delegation.
+The current operator route is the Mac Studio tailnet host described above. Open `/codex` there for architecture, priorities, MCP setup, and release prompts. Partners in the Community is the primary advertising and sponsorship platform. Work directly without delegation.
 
-The development board is **[/kanban](https://satcom.conews.press/kanban)**. It reads 41 reviewed, persisted items from the existing Admin Kanban and labels live/snapshot state. Manage card moves through the existing Admin editor. Use `satcom_board` with a project and small limit for a compact MCP task packet.
+The development board is `/kanban` on the operator host. It reads reviewed, persisted items from the existing Admin Kanban and labels live/snapshot state. Manage card moves through the existing Admin editor. Use `satcom_board` with a project and small limit for a compact MCP task packet.
 
-The new `/mcp` endpoint provides reviewed public context only; it does not activate the local vault, receptionist, delivery or deployment tools. Build with `npm run build`, test with `npm test`, and use `npm run verify:mcp -- https://satcom.conews.press/mcp` for an actual SDK connection check. See [architecture and runbook](docs/SATCOM_ARCHITECTURE.md). Cross-system decisions remain in the private `idigitalpro1/codex` repository.
+The `/mcp` endpoint provides reviewed public context only; it does not activate credential, delivery, or deployment tools. Build with `npm run build`, test with `npm test`, and verify the preview `/mcp` endpoint with the SDK. See [architecture and runbook](docs/SATCOM_ARCHITECTURE.md). Cross-system decisions remain in the private `idigitalpro1/codex` repository.
 
 ## Shared Gemini client (0.2.0, preview only — do not merge)
 
@@ -204,12 +210,19 @@ separately so switching brands does not overwrite the other publication.
 - CoPress Dashboard — `https://copress-dashboard.vercel.app/`
 - Aileen / Hermes WebUI — `http://127.0.0.1:8786/`
 - Hermes Agent diagnostics — `http://127.0.0.1:9119/sessions`
-- Hermes Crew Bridge — `http://127.0.0.1:8793/health`
+- Hermes Crew Bridge — `/api/hermes/health` (Clerk-gated same-origin proxy)
 - Kanban Ops — `http://127.0.0.1:8096`
 - Client Onboarding — `https://onboarding.copress.news` (`idigitalpro1/onboarding-link`; DNS must resolve before public use)
 - Microsoft 365 Access — admin center launch, account switcher, Azure app registration, and callback copy for MyAppStore.biz tenant staff mailboxes and aliases
 
 Old DashTail/Register-Call/Billing admin panels are intentionally not linked from the dashboard. Keep them available only as backend fallback surfaces until their workflows are fully absorbed here.
+
+Hermes crew controls use `/api/hermes/*`. The server verifies the SATCOM Clerk
+operator session, allows only the reviewed status and crew paths, and forwards
+`HERMES_BRIDGE_TOKEN` to the Mac-local bridge. Set the same token in the SATCOM
+server and Hermes bridge secret stores for preview. The token is never sent to
+the browser. A missing token returns `503`; an unauthorized operator is denied
+before contacting the bridge.
 
 Microsoft 365/Azure credentials stay server-side in the admin backend. Nest only exposes operator launch helpers and the redirect callback string: `https://admin.conews.press/console/api/auth/callback/azure-ad`.
 
@@ -246,7 +259,7 @@ Microsoft 365/Azure credentials stay server-side in the admin backend. Nest only
 | Shop Local | `data-view=directory` | Business directory |
 | City Sites | `/network` | Network ownership screen |
 | Newsletter Studio | `/newsletter` | Email designer, Sendy lane, and campaign handoff |
-| API Vault | `/apistore` | Local key store, scoped MCP injection, and .env export |
+| API Vault | `/apistore` | Service catalog; legacy browser credentials retained for controlled migration |
 | AI Studio Projects | `/#ai-studio`, `/data/google-ai-studio-projects.json` | Launch/import map for Google AI Studio projects and Vercel readiness |
 | Accounting | `data-view=accounting`, `https://billing.conews.press` | Canonical billing / QB / Stripe admin; WRC invoice PDF/client manager: `https://invoicemanager.weeklyregistercall.com` |
 | Docs Hub | `/docs` | Documentation center |
@@ -260,21 +273,26 @@ Microsoft 365/Azure credentials stay server-side in the admin backend. Nest only
 
 ## Live Dashboard Data
 
-The dashboard attempts to hydrate top-level cards from browser-stored API keys:
+The dashboard shows unverified values as `—`. It no longer reads browser-stored
+credentials or calls Sendy and Supabase directly. Counts require a reviewed
+server-side integration with the owning source before they can be labelled live.
 
 | Card | Values | Source |
 |------|--------|--------|
 | Editorial Desk | Drafts, published count, this-week count, recent article queue | Supabase REST `public_posts` filtered by `site_key=registercall` |
 | Marketing Hub | Subscriber count | Sendy `/api/subscribers/count` |
 
-Keys are read from both the dashboard API panel (`copress_api_*`) and API Vault (`api_vault`), so either setup path works. Required values:
+Legacy browser keys under `copress_api_*` and `api_vault` are preserved, but are
+not loaded into the operator page. Required values for a future server-side
+integration include:
 
 | Service | Required keys |
 |---------|---------------|
 | Supabase | `SUPABASE_URL`, `SUPABASE_ANON_KEY` |
 | Sendy | `SENDY_URL`, `SENDY_API_KEY`, and at least one list ID (`SENDY_LIST_ID`, `SENDY_LIST_PAID`, `SENDY_LIST_EDITORIAL`, `SENDY_LIST_MARKETING`, or `SENDY_LIST_SALES`) |
 
-If credentials are missing or the browser blocks the upstream request, the card keeps its fallback value and the status LED switches to warning.
+The SATCOM briefing uses `—` for disconnected subscriber, editorial, and
+financial figures rather than reporting zero.
 
 ---
 
@@ -438,11 +456,15 @@ Connects to Linear's GraphQL API (`https://api.linear.app/graphql`):
 
 ## API Vault (`/apistore`)
 
-Stores API keys in localStorage under `api_vault`. The dashboard also stores quick API panel values under `copress_api_*`.
+The page is now a metadata-only service catalog. It writes no credential values
+and leaves the old `api_vault` localStorage entry untouched for an approved
+migration. New catalog metadata is stored separately under
+`api_vault_catalog_v2`. The main dashboard also leaves old `copress_api_*`
+entries untouched and does not read them.
 
 Canonical AI credential rules live in `/Users/Ace/Codex/docs/AI_CREDENTIALS_AND_VAULT_RUNBOOK.md`.
-The API Vault is browser-local operator storage only. It is not the production source of truth;
-production services read credentials from local or deployed environment variables.
+Production services read credentials from approved secret stores. Browser-held
+legacy values are not evidence that an integration is configured or working.
 
 For the Google/Aiace lane, the active runtime key is `GOOGLE_AGENT_API_KEY`; service-account
 JSON and SATCOM token-minting modes are retired unless a new operator-approved runbook
@@ -642,19 +664,9 @@ Campaign guardrail: the static kit explains and packages the dashboard workflow.
 
 ## Deploy
 
-```bash
-# Vercel auto-deploys on every push to main
-git add .
-git commit -m "feat: ..."
-git push origin main
-```
-
-`vercel.json` config:
-```json
-{ "version": 2, "cleanUrls": true, "trailingSlash": false }
-```
-
-`cleanUrls: true` means `newsletter.html` serves at `/newsletter` — no `.html` in URLs.
+Use the reviewed preview and production GO sequence at the top of this file.
+The current `vercel.json` is retained for the separate Vercel preview lane;
+the operator runtime is the Mac Studio Compose `satcom` project.
 
 ---
 

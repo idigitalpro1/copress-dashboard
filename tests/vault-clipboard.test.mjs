@@ -287,7 +287,7 @@ function createVaultHarness() {
   return { ...context.vaultHarness, storage };
 }
 
-test('a separately imported xAI key survives the real save/load normalization without merging', () => {
+test('legacy credential values survive untouched while the catalog stores metadata only', () => {
   const vault = createVaultHarness();
   const original = {
     ...service('xai-grok', 'XAI_API_KEY', 'original-fictional-xai-key'),
@@ -295,27 +295,33 @@ test('a separately imported xAI key survives the real save/load normalization wi
   };
   vault.storage.set('api_vault', JSON.stringify([original]));
   vault.load();
-  const credential = parseCredential('xai-' + fakeValue);
+  assert.equal(vault.getApis().some(api => api.id === 'xai-grok'), false);
   const savedAt = '2026-09-30T05:45:00.000Z';
-  const plan = planCredentialImport(vault.getApis(), credential, 'clipboard-persistence-test', savedAt);
-  vault.setApis(plan.apis);
+  const catalogId = 'catalog-extra';
+  vault.setApis([...vault.getApis(), {
+    id: catalogId, name: 'Catalog extra', cat: 'infra', icon: '🔑', color: '#888',
+    desc: 'Metadata test', fields: [{ label: 'Key', key: 'CUSTOM_API_KEY' }],
+    required: 'optional', inject: [], values: { CUSTOM_API_KEY: fakeValue },
+    custom: true, clipboardImported: true, savedAt,
+  }]);
   vault.save();
-  const persisted = JSON.parse(vault.storage.get('api_vault'));
-  assert.equal(persisted.find(api => api.id === plan.id).clipboardImported, true);
+  const persisted = JSON.parse(vault.storage.get('api_vault_catalog_v2'));
+  assert.equal(persisted.find(api => api.id === catalogId).clipboardImported, true);
+  assert.ok(!JSON.stringify(persisted).includes(fakeValue));
+  assert.equal(JSON.parse(vault.storage.get('api_vault'))[0].values.XAI_API_KEY, original.values.XAI_API_KEY);
 
   vault.load();
   const reloaded = vault.getApis();
-  const imported = reloaded.find(api => api.id === plan.id);
+  const imported = reloaded.find(api => api.id === catalogId);
   assert.ok(imported, 'Imported card must keep its unique identity after reload');
-  assert.equal(imported.values.XAI_API_KEY, credential.value);
-  assert.equal(imported.fields[0].key, 'XAI_API_KEY');
+  assert.equal(Object.keys(imported.values).length, 0);
+  assert.equal(imported.fields[0].key, 'CUSTOM_API_KEY');
   assert.equal(imported.clipboardImported, true);
   assert.equal(imported.savedAt, savedAt);
-  assert.equal(reloaded.find(api => api.id === 'xai-grok').values.XAI_API_KEY, original.values.XAI_API_KEY);
-  assert.equal(reloaded.filter(api => api.values.XAI_API_KEY).length, 2);
+  assert.equal(reloaded.some(api => api.id === 'xai-grok'), false);
 });
 
-test('saved completion time survives the real default card save/load without inventing times for old cards', () => {
+test('catalog dates survive save/load without retaining a newly pasted value', () => {
   const vault = createVaultHarness();
   vault.load();
   assert.equal(vault.getApis().find(api => api.id === 'openai').savedAt, '');
@@ -327,13 +333,11 @@ test('saved completion time survives the real default card save/load without inv
   vault.load();
   const card = vault.getApis().find(api => api.id === 'openai');
   assert.equal(card.savedAt, savedAt);
-  assert.equal(card.values.OPENAI_API_KEY, credential.value);
-  const duplicate = planCredentialImport(vault.getApis(), credential, 'unused', '2026-10-01T00:00:00.000Z');
-  assert.equal(duplicate.duplicate, true);
-  assert.equal(duplicate.apis.find(api => api.id === 'openai').savedAt, savedAt);
+  assert.equal(Object.keys(card.values).length, 0);
+  assert.ok(!vault.storage.get('api_vault_catalog_v2').includes(credential.value));
 });
 
-test('reviewed imports preserve credential names containing URL across real save/load', () => {
+test('catalog retains credential field names without values', () => {
   const vault = createVaultHarness();
   vault.load();
   const credential = parseCredential(JSON.stringify({ URLSCAN_API_KEY: fakeValue }));
@@ -344,6 +348,6 @@ test('reviewed imports preserve credential names containing URL across real save
   const card = vault.getApis().find(api => api.id === plan.id);
   assert.equal(card.fields.length, 1);
   assert.equal(card.fields[0].key, 'URLSCAN_API_KEY');
-  assert.equal(card.values.URLSCAN_API_KEY, fakeValue);
+  assert.equal(Object.keys(card.values).length, 0);
   assert.equal(card.savedAt, '2026-09-30T05:45:01.000Z');
 });

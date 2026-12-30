@@ -11,7 +11,7 @@ test('health payload is cache-free and does not check upstream hosts', () => {
   assert.equal(payload.version, HEALTH_VERSION);
   assert.equal(payload.scope, 'public-read-only-context');
   assert.equal(payload.upstreamChecks, false);
-  assert.equal(payload.runtime, 'vercel-next');
+  assert.equal(payload.runtime, 'nextjs');
 });
 
 test('Node health handler and App Router health route share the same payload', () => {

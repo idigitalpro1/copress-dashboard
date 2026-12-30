@@ -14,6 +14,7 @@ const nextConfig = {
     '/app/api/health/route': ['./data/codex/**/*', './lib/**/*'],
     '/api/videos': ['./data/video-feed.json', './lib/**/*'],
     '/api/development-board': ['./data/codex/**/*', './lib/**/*'],
+    '/api/hermes': ['./lib/**/*'],
     '/api/studio': ['./lib/**/*', './packages/satcom-gemini/**/*', './data/video-feed.json'],
     '/api/creator-upload': ['./lib/**/*'],
   },
